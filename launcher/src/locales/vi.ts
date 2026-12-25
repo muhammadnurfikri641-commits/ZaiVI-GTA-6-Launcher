@@ -927,7 +927,7 @@ export default {
   "Scroll Lock": "Scroll Lock",
   "Print Screen": "Print Screen",
   "Performance overlay key": "Phím lớp phủ hiệu năng",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "Chuyển lần lượt lớp phủ hiệu năng giữa Tắt, Đơn giản và Đầy đủ. Chọn Tắt để vô hiệu hóa phím tắt.",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "Chuyển lần lượt giữa tắt, FPS + ms, thời gian khung hình và đầy đủ. Chọn Tắt để vô hiệu hóa phím tắt.",
   "Performance overlay size": "Kích thước lớp phủ hiệu năng",
   "Perf Alerts": "Cảnh báo hiệu năng",
   "Always": "Luôn bật",

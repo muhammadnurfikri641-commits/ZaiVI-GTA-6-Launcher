@@ -36,6 +36,29 @@ export const CORE_TOKEN_KEYS = ['bg', 'surface', 'fg', 'accent'] as const
 
 export const PALETTE_PRESETS: PalettePreset[] = [
   {
+    id: 'ink', backendPreset: 'black-white', name: 'Black & White', tagline: 'Clean high contrast', scheme: 'dark',
+    tokens: { bg: '#000000', 'bg-elevated': '#090909', surface: '#121212', 'surface-hover': '#202020', border: '#303030', 'border-strong': '#555555', fg: '#ffffff', 'fg-muted': '#c5c5c5', 'fg-subtle': '#858585', accent: '#ffffff', 'accent-fg': '#000000', ok: '#ffffff', warn: '#d4d4d4', danger: '#ffffff' },
+  },
+  {
+    id: 'zaivi-blue', backendPreset: 'ember', name: 'ZaiVI Blue', tagline: 'Bright blue and ink', scheme: 'dark',
+    tokens: { bg: '#071725', 'bg-elevated': '#0c2235', surface: '#102b42', 'surface-hover': '#173952', border: '#1c3b54', 'border-strong': '#2d526e', fg: '#f2f8fc', 'fg-muted': '#b0c5d5', 'fg-subtle': '#829caf', accent: '#38bdf8', 'accent-fg': '#03131d', ok: '#4ade80', warn: '#f1d477', danger: '#f87171' },
+  },
+  {
+    id: 'blue-white', backendPreset: 'paper', name: 'Blue & White', tagline: 'Bright surfaces and blue', scheme: 'light',
+    tokens: { bg: '#f4f8fc', 'bg-elevated': '#ffffff', surface: '#e8f0f8', 'surface-hover': '#dce8f4', border: '#c8d8e8', 'border-strong': '#82a9d0', fg: '#10253a', 'fg-muted': '#45627c', 'fg-subtle': '#6e879e', accent: '#1677d2', 'accent-fg': '#ffffff', ok: '#287a4b', warn: '#8b6714', danger: '#b43845' },
+  },
+  {
+    id: 'forest-gold', backendPreset: 'obsidian', name: 'Green, Black & Gold', tagline: 'Forest green with gold', scheme: 'dark',
+    tokens: { bg: '#07110d', 'bg-elevated': '#0d1c14', surface: '#14271b', 'surface-hover': '#1d3526', border: '#274331', 'border-strong': '#42644a', fg: '#f4f5e9', 'fg-muted': '#b8c4ae', 'fg-subtle': '#84947e', accent: '#d9b44a', 'accent-fg': '#171307', ok: '#71c78a', warn: '#e2c45b', danger: '#df7474' },
+  },
+  {
+    id: 'custom', backendPreset: 'custom', name: 'Custom', tagline: 'Choose your own colors', scheme: 'dark',
+    tokens: { bg: '#0d1117', 'bg-elevated': '#151d27', surface: '#1c2632', 'surface-hover': '#263545', border: '#2b3b4d', 'border-strong': '#49617b', fg: '#f1f5f9', 'fg-muted': '#b5c0cc', 'fg-subtle': '#8291a1', accent: '#7c9cff', 'accent-fg': '#10172b', ok: '#65d49a', warn: '#e7c46a', danger: '#ed7373' },
+  },
+]
+
+const RETIRED_PRESETS: PalettePreset[] = [
+  {
     id: 'zaivi-blue', backendPreset: 'ember', name: 'ZaiVI Blue', tagline: 'Bright blue and ink', scheme: 'dark',
     tokens: {
       bg: '#071725', 'bg-elevated': '#0c2235', surface: '#102b42', 'surface-hover': '#173952',
@@ -257,7 +280,7 @@ const LEGACY_PRESETS: PalettePreset[] = [
   },
 ]
 
-const ALL_PRESETS = [...PALETTE_PRESETS, ...LEGACY_PRESETS]
+const ALL_PRESETS = [...PALETTE_PRESETS, ...RETIRED_PRESETS, ...LEGACY_PRESETS]
 const HEX_RE = /^#[\da-f]{6}$/i
 
 export function isValidHex(value: string): boolean {
@@ -282,33 +305,24 @@ function matchesPresetColors(colors: Values, preset: PalettePreset): boolean {
 }
 
 export function detectActivePreset(theme: Theme): PresetId {
-  if (theme.preset === 'obsidian' && matchesPresetColors(theme.colors, INK_PRESET)) {
-    return 'ink'
-  }
-  const found = ALL_PRESETS.find(
-    preset => preset.id !== 'ink' && preset.backendPreset === theme.preset,
-  )
-  return found ? found.id : 'ember'
+  if (theme.preset === 'custom') return 'custom'
+  const exact = PALETTE_PRESETS.find(preset => matchesPresetColors(theme.colors, preset))
+  if (exact) return exact.id
+  if (theme.preset === 'obsidian' && matchesPresetColors(theme.colors, INK_PRESET)) return 'ink'
+  const found = ALL_PRESETS.find(preset => preset.backendPreset === theme.preset)
+  return found?.id ?? 'zaivi-blue'
 }
 
 export function hasCustomTokenOverrides(theme: Theme): boolean {
   const active = detectActivePreset(theme)
-  if (active === 'ink') return false
+  if (active === 'ink' || active === 'custom' || active === 'blue-white' || active === 'forest-gold') return false
   return Object.keys(theme.colors).length > 0
 }
 
 export function buildThemeForPreset(id: PresetId): Theme {
   const preset = getPreset(id)
-  if (id === 'ink') {
-    return {
-      preset: preset.backendPreset,
-      colors: { ...preset.tokens },
-    }
-  }
-  return {
-    preset: preset.backendPreset,
-    colors: {},
-  }
+  const presetName = id === 'zaivi-blue' ? 'zaivi-blue' : preset.backendPreset
+  return { preset: presetName, colors: { ...preset.tokens } }
 }
 
 export function resolveEffectiveTokens(theme: Theme): Record<string, string> {

@@ -961,7 +961,7 @@ export default {
   "Scroll Lock": "Bloc Scorr",
   "Print Screen": "Stamp",
   "Performance overlay key": "Tasto del pannello delle prestazioni",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "Passa dal pannello nascosto alla vista semplice e a quella completa. Seleziona Disattivato per disabilitare il tasto rapido.",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "Passa da nascosto a FPS + ms, tempo fotogramma e vista completa. Scegli Disattivato per disabilitare il tasto.",
   "Performance overlay size": "Dimensione overlay prestazioni",
   "Perf Alerts": "Avvisi sulle prestazioni",
   "Always": "Sempre",

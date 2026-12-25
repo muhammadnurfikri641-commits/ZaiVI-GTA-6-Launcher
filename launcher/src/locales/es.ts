@@ -961,7 +961,7 @@ export default {
   "Scroll Lock": "Bloq Despl",
   "Print Screen": "Impr Pant",
   "Performance overlay key": "Tecla del panel de rendimiento",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "Alterna entre el panel oculto, la vista simple y la completa. Selecciona Desactivado para deshabilitar el atajo.",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "Alterna entre oculto, FPS + ms, tiempo de fotograma y vista completa. Elige Desactivado para deshabilitar el atajo.",
   "Performance overlay size": "Tamaño de la superposición de rendimiento",
   "Perf Alerts": "Alertas de rendimiento",
   "Always": "Siempre",

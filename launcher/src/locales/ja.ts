@@ -951,7 +951,7 @@ export default {
   "Scroll Lock": "Scroll Lock",
   "Print Screen": "Print Screen",
   "Performance overlay key": "パフォーマンスオーバーレイの切り替えキー",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "パフォーマンス表示をオフ、簡易、詳細の順に切り替えます。キーを「オフ」に設定するとショートカットが無効になります。",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "非表示、FPS + ms、フレーム時間、全表示の順に切り替えます。ショートカットを無効にするにはオフを選びます。",
   "Performance overlay size": "パフォーマンスオーバーレイのサイズ",
   "Perf Alerts": "パフォーマンス警告",
   "Always": "常時表示",

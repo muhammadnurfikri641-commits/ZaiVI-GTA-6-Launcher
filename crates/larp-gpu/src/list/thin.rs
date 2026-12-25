@@ -74,7 +74,9 @@ pub(crate) fn on() -> bool {
     *ON.get_or_init(|| {
         let asked = std::env::var("LARP_DEFER_LISTS").ok().map(|v| v.trim().to_ascii_lowercase());
         let auto = asked.as_deref() == Some("auto");
-        // Default ON in VODKA (benchmarked +6.8% city FPS, 100% GPU util); opt out via `LARP_DEFER_LISTS=0`/`off`.
+        // The Linux launcher selects `auto`, which can hand list translation
+        // back to the game's render threads when deferred work falls behind.
+        // Explicit `LARP_DEFER_LISTS=0`/`off` remains available for diagnosis.
         let enabled = match asked.as_deref() {
             Some("0" | "off" | "false" | "no") => false,
             _ => true,

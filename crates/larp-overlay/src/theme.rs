@@ -269,6 +269,30 @@ impl Theme {
         danger: Rgb::hex(0xffffff),
     };
 
+    const BLACK_WHITE: Self = Self {
+        bg: Rgb::hex(0x000000), panel: Rgb::hex(0x090909), surface: Rgb::hex(0x121212),
+        hover: Rgb::hex(0x202020), line: Rgb::hex(0x303030), line_strong: Rgb::hex(0x555555),
+        fg: Rgb::hex(0xffffff), muted: Rgb::hex(0xc5c5c5), subtle: Rgb::hex(0x858585),
+        accent: Rgb::hex(0xffffff), on_accent: Rgb::hex(0x000000), ok: Rgb::hex(0xffffff),
+        warn: Rgb::hex(0xd4d4d4), on_warn: Rgb::hex(0x1a1200), danger: Rgb::hex(0xffffff),
+    };
+
+    const BLUE_WHITE: Self = Self {
+        bg: Rgb::hex(0xf4f8fc), panel: Rgb::hex(0xffffff), surface: Rgb::hex(0xe8f0f8),
+        hover: Rgb::hex(0xdce8f4), line: Rgb::hex(0xc8d8e8), line_strong: Rgb::hex(0x82a9d0),
+        fg: Rgb::hex(0x10253a), muted: Rgb::hex(0x45627c), subtle: Rgb::hex(0x6e879e),
+        accent: Rgb::hex(0x1677d2), on_accent: Rgb::hex(0xffffff), ok: Rgb::hex(0x287a4b),
+        warn: Rgb::hex(0x8b6714), on_warn: Rgb::hex(0xffffff), danger: Rgb::hex(0xb43845),
+    };
+
+    const FOREST_GOLD: Self = Self {
+        bg: Rgb::hex(0x07110d), panel: Rgb::hex(0x0d1c14), surface: Rgb::hex(0x14271b),
+        hover: Rgb::hex(0x1d3526), line: Rgb::hex(0x274331), line_strong: Rgb::hex(0x42644a),
+        fg: Rgb::hex(0xf4f5e9), muted: Rgb::hex(0xb8c4ae), subtle: Rgb::hex(0x84947e),
+        accent: Rgb::hex(0xd9b44a), on_accent: Rgb::hex(0x171307), ok: Rgb::hex(0x71c78a),
+        warn: Rgb::hex(0xe2c45b), on_warn: Rgb::hex(0x1a1200), danger: Rgb::hex(0xdf7474),
+    };
+
     /// The launcher sends `ember;accent=#f97316;...`. A named preset resets
     /// the palette. Apply overrides before choosing text for the coloured fills.
     pub fn parse(spec: &str) -> Self {
@@ -300,6 +324,10 @@ impl Theme {
             if key == "preset" {
                 theme = match value.to_ascii_lowercase().as_str() {
                     "zaivi-blue" => Self::ZAIVI_BLUE,
+                    "black-white" => Self::BLACK_WHITE,
+                    "blue-white" => Self::BLUE_WHITE,
+                    "forest-gold" => Self::FOREST_GOLD,
+                    "custom" => Self::ZAIVI_BLUE,
                     "ember" => Self::EMBER,
                     "obsidian" => Self::OBSIDIAN,
                     "paper" => Self::PAPER,

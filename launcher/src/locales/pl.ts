@@ -961,7 +961,7 @@ export default {
   "Scroll Lock": "Scroll Lock",
   "Print Screen": "Print Screen",
   "Performance overlay key": "Klawisz nakładki wydajności",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "Przełącza nakładkę między widokiem ukrytym, uproszczonym i pełnym. Wybierz „Wył.”, aby wyłączyć skrót.",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "Przełącza między wyłączonym, FPS + ms, czasem klatki i pełnym widokiem. Wybierz Wył., aby wyłączyć skrót.",
   "Performance overlay size": "Rozmiar nakładki wydajności",
   "Perf Alerts": "Alerty wydajności",
   "Always": "Zawsze",

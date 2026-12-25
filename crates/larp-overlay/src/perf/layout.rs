@@ -49,12 +49,19 @@ pub(super) enum Block<'a> {
 impl<'a> Layout<'a> {
     pub fn new(view: &'a PerfView) -> Self {
         let full = view.full.as_deref();
-        let width = if full.is_some() { 316.0 } else { 280.0 };
+        let width = if full.is_some() { 316.0 } else if view.fps_only { 248.0 } else { 280.0 };
         let mut layout = Self { size: Size::new(width, 0.0), blocks: Vec::with_capacity(20) };
         layout.push(12.0, ROW, Block::Header(&view.version));
         let fg = view.frame_generation.as_ref();
         if let Some(displayed) = fg.map(|f| f.fps).or(view.fps) {
             layout.push(8.0, 40.0, Block::Rate { displayed, real: fg.and(view.fps) });
+        }
+        if view.fps_only {
+            if let Some(ms) = view.frame_ms.filter(|ms| ms.is_finite() && *ms > 0.0) {
+                layout.push(2.0, ROW, Block::Line { label: "Frame time", value: format!("{ms:.1} ms"), warn: false });
+            }
+            layout.size.height += 10.0;
+            return layout;
         }
         if view.render.is_some() || fg.is_some() {
             layout.push(9.0, ROW, Block::Resolution(view.render, fg));

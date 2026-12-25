@@ -984,7 +984,7 @@ export default {
   "Scroll Lock": "Arrêt défil",
   "Print Screen": "Impr. écran",
   "Performance overlay key": "Touche du panneau de performances",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "Permet de masquer le panneau ou de passer à la vue simple ou complète. Choisissez Désactivé pour désactiver le raccourci.",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "Passe entre masqué, FPS + ms, temps d’image et affichage complet. Choisissez Désactivé pour couper le raccourci.",
   "Performance overlay size": "Taille de l’affichage des performances",
   "Perf Alerts": "Alertes de performances",
   "Always": "Toujours",

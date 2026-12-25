@@ -9,6 +9,7 @@ import { state } from './state'
 import { type UpdateInfo } from './types'
 import { esc } from './ui'
 import { views } from './views'
+import { displayVersion } from './version'
 import { invoke } from '@tauri-apps/api/core'
 
 const laterKey = 'zaivi.updateLater'
@@ -36,9 +37,9 @@ function updateMenu(): string {
   return `<button type="button" class="rail-update-btn" id="rail-update-btn" popovertarget="update-menu"
       aria-label="${tx('ZaiVI version')}"></button>
     <div class="action-menu" popover id="update-menu" role="group" aria-label="${tx('ZaiVI update')}">
-      <p>${tx('Installed v{0}', state.boot.appVersion)}</p>
+      <p>${tx('Installed v{0}', displayVersion(state.boot.appVersion))}</p>
       ${state.boot.platform?.updateMode === 'manual' ? `
-      <p>${tx('Download {0} and extract it into a new folder.', state.boot.platform.archive)}</p>
+      <p>${tx('Close ZaiVI, then run linux/update.sh from the installation folder to install the latest verified release.')}</p>
       <button type="button" data-action="open-link" data-link="releases">${icons.download}${tx('Open releases')}</button>` : `
       <button type="button" data-action="review-update" id="menu-update" hidden></button>
       <button type="button" data-action="check-update" id="menu-check">${icons.refresh}${tx('Check for updates')}</button>
@@ -75,7 +76,7 @@ function drawUpdateUi(): void {
     rail.classList.toggle('has-update', !!available && !state.updateInstalling)
     const label = state.updateInstalling ? t('Updating…') : state.updateChecking ? t('Checking…')
       : available ? t('Update v{0}', available.latestVersion) : state.boot.platform?.updateMode === 'manual' ? t('Updates') : t('Check for updates')
-    rail.innerHTML = `<bdi dir="ltr" class="rail-update-ver">ZaiVI 3.1rc-11</bdi><span class="rail-update-label">${esc(label)}</span>`
+    rail.innerHTML = `<bdi dir="ltr" class="rail-update-ver">ZaiVI ${esc(displayVersion(version))}</bdi><span class="rail-update-label">${esc(label)}</span>`
     rail.title = `ZaiVI v${version} · ${label}`
     rail.setAttribute('aria-label', rail.title)
   }

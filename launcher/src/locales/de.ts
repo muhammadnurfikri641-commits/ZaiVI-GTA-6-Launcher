@@ -961,7 +961,7 @@ export default {
   "Scroll Lock": "Rollen",
   "Print Screen": "Druck",
   "Performance overlay key": "Taste für das Leistungs-Overlay",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "Wechselt zwischen Aus, Einfach und Vollständig. Wähle „Aus“, um die Taste zu deaktivieren.",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "Wechselt zwischen Aus, FPS + ms, Framezeit und vollständiger Ansicht. Wähle Aus, um die Taste zu deaktivieren.",
   "Performance overlay size": "Größe des Leistungs-Overlays",
   "Perf Alerts": "Leistungswarnungen",
   "Always": "Immer",

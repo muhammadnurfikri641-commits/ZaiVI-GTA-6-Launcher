@@ -1029,7 +1029,7 @@ export default {
   "Scroll Lock": "Scroll Lock",
   "Print Screen": "Print Screen",
   "Performance overlay key": "效能面板快速鍵",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "在關閉、精簡和完整三種顯示模式之間循環切換。將快速鍵設為「關閉」即可停用。",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "在關閉、FPS + ms、畫格時間和完整檢視間切換。選擇關閉可停用快速鍵。",
   "Performance overlay size": "效能覆蓋層大小",
   "Perf Alerts": "效能警示",
   "Always": "一律顯示",

@@ -1034,7 +1034,7 @@ export default {
   "Scroll Lock": "Scroll Lock",
   "Print Screen": "Print Screen",
   "Performance overlay key": "Клавиша панели производительности",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "Переключает панель между скрытым, кратким и полным режимами. Выберите «Выкл», чтобы отключить горячую клавишу.",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "Переключает режимы: выкл., FPS + ms, время кадра и полный. Выберите «Выкл.», чтобы отключить клавишу.",
   "Performance overlay size": "Размер панели производительности",
   "Perf Alerts": "Предупреждения о производительности",
   "Always": "Всегда",

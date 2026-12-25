@@ -1,4 +1,4 @@
-//! The F9 performance panel: compact, or with everything.
+//! The F9 performance panel: FPS, frame-time graph, or full diagnostics.
 
 use crate::canvas::Picture;
 use crate::geometry::Size;
@@ -13,11 +13,13 @@ use layout::Layout;
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct PerfView {
-    /// The version of the `vodka.exe` that runs.
+    /// The ZaiVI runtime version shown in the panel.
     pub version: String,
     /// The title's own frames a second, over the last second.
     pub fps: Option<f32>,
     pub frame_ms: Option<f32>,
+    /// Keep only the rate and frame-time rows for the smallest panel.
+    pub fps_only: bool,
     /// The last frames' times in milliseconds, oldest first.
     pub frames_ms: Vec<f32>,
     /// What reaches the screen while frame generation runs.
@@ -25,9 +27,9 @@ pub struct PerfView {
     /// The size rendered at and the size put out.
     pub render: Option<([u32; 2], [u32; 2])>,
     pub lows: Option<Lows>,
-    /// In the compact panel only memory problems are handed over.
+    /// In the compact panels only memory problems are handed over.
     pub limiter: Option<Limiter>,
-    /// Everything else; `None` draws the compact panel.
+    /// Extra diagnostics; `None` draws a compact panel.
     pub full: Option<Box<Full>>,
 }
 

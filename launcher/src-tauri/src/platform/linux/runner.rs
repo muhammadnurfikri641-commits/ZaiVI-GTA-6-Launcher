@@ -32,6 +32,7 @@ impl Runner {
 #[serde(default, rename_all = "camelCase")]
 pub(crate) struct Options {
     pub runner: Runner,
+    pub game_mode: bool,
     pub proton: PathBuf,
     pub wine: PathBuf,
     pub proton_prefix: PathBuf,
@@ -48,6 +49,7 @@ impl Default for Options {
     fn default() -> Self {
         Self {
             runner: Runner::Proton,
+            game_mode: false,
             proton: Default::default(),
             wine: Default::default(),
             proton_prefix: Default::default(),
@@ -118,6 +120,40 @@ impl Options {
     }
 }
 
+
+pub(crate) fn discover_protons(env: &Environment) -> Vec<(String, PathBuf)> {
+    let mut roots = Vec::new();
+    if let Ok(home) = env.home() {
+        roots.extend([
+            home.join(".steam/root/compatibilitytools.d"),
+            home.join(".steam/steam/compatibilitytools.d"),
+            home.join(".local/share/Steam/compatibilitytools.d"),
+            home.join(".var/app/com.valvesoftware.Steam/data/Steam/compatibilitytools.d"),
+            home.join(".steam/root/steamapps/common"),
+            home.join(".local/share/Steam/steamapps/common"),
+            home.join(".var/app/com.valvesoftware.Steam/data/Steam/steamapps/common"),
+        ]);
+    }
+    if let Some(path) = env.path("PROTONPATH") { roots.push(path); }
+    let mut found = std::collections::BTreeMap::<String, (String, PathBuf)>::new();
+    for root in roots {
+        let entries = std::fs::read_dir(&root).ok().into_iter().flatten().flatten().map(|entry| entry.path()).collect::<Vec<_>>();
+        for path in std::iter::once(root.clone()).chain(entries) {
+            if path.join("proton").is_file() {
+                let canonical = path.canonicalize().unwrap_or_else(|_| path.clone());
+                let folder_name = canonical.file_name().and_then(OsStr::to_str).unwrap_or("Proton");
+                let manifest = std::fs::read_to_string(canonical.join("compatibilitytool.vdf")).ok();
+                let label = manifest.as_deref().and_then(|vdf| vdf.lines().find_map(|line| {
+                    let rest = line.trim().strip_prefix("\"display_name\"")?.trim();
+                    rest.strip_prefix('\"')?.split_once('\"').map(|(name, _)| name.to_owned())
+                })).unwrap_or_else(|| folder_name.to_owned());
+                found.insert(canonical.to_string_lossy().into_owned(), (label, canonical));
+            }
+        }
+    }
+    found.into_values().map(|(label, path)| (label, path)).collect()
+}
+
 impl Environment {
     pub(super) fn selected_game(&self, c: &Config) -> Result<PathBuf> {
         let env = self;
@@ -143,6 +179,7 @@ pub(crate) struct LaunchContext {
     pub(super) env: Environment,
     pub(super) install: Install,
     pub(crate) game: PathBuf,
+    gamemoderun: Option<PathBuf>,
 }
 impl LaunchContext {
     pub(crate) fn new(c: &mut Config, kind: Kind) -> Result<Self> {
@@ -150,7 +187,13 @@ impl LaunchContext {
         let mut env = Environment::capture();
         env.0.insert("VODKA_RUNNER".into(), "proton".into());
         let install = Install::resolve(&env, &c.paths.shader_replace)?;
-        Self::resolve(c, env, install)
+        let use_game_mode = kind == Kind::Play && c.linux.game_mode;
+        let mut context = Self::resolve(c, env, install)?;
+        if use_game_mode {
+            context.gamemoderun = Some(find_executable(&context.env, "gamemoderun")
+                .context("GameMode is enabled, but `gamemoderun` was not found. Install the GameMode package or turn it off in Settings → Environment.")?);
+        }
+        Ok(context)
     }
     pub(super) fn resolve(c: &mut Config, mut env: Environment, install: Install) -> Result<Self> {
         ensure!(c.linux.runner == Runner::Proton, "ZaiVI requires Proton on Linux");
@@ -173,6 +216,9 @@ impl LaunchContext {
         // help the title's render threads. Let the runtime compare both
         // paths and keep any explicit user override from the environment.
         env.0.entry("LARP_DEFER_LISTS".into()).or_insert("auto".into());
+        // Reclaim freed allocator pages sooner while the translated title's
+        // memory footprint fluctuates. Keep an explicit player override.
+        env.0.entry("MIMALLOC_PURGE_DELAY".into()).or_insert("10".into());
         let game = env.selected_game(c)?;
         c.paths.game_dir = game.parent().unwrap().to_owned();
         if game.file_name() != Some(OsStr::new(crate::config::GAME_EXE)) {
@@ -200,10 +246,28 @@ impl LaunchContext {
             .insert("LARP_LINUX_CACHE".into(), c.paths.cache_dir.clone().into());
         env.0
             .insert("LARP_SHADER_REPLACE".into(), install.shaders.clone().into());
-        Ok(Self { env, install, game })
+        Ok(Self { env, install, game, gamemoderun: None })
     }
     pub(crate) fn command(&self, kind: Kind) -> Command {
-        let mut cmd = self.install.script(&self.env, "run.sh");
+        let mut cmd = if kind == Kind::Play {
+            if let Some(gamemoderun) = &self.gamemoderun {
+                let script = self.install.scripts.join("run.sh");
+                let mut cmd = Command::new(gamemoderun);
+                cmd.env_clear().envs(&self.env.0)
+                    .current_dir(&self.install.scripts)
+                    .stdin(std::process::Stdio::null())
+                    .arg("--").arg("/bin/bash").arg(script)
+                    .env_remove("VODKA_EXPECTED_CORE");
+                if !self.install.core.as_os_str().is_empty() {
+                    cmd.env("VODKA_EXPECTED_CORE", &self.install.core);
+                }
+                cmd
+            } else {
+                self.install.script(&self.env, "run.sh")
+            }
+        } else {
+            self.install.script(&self.env, "run.sh")
+        };
         if kind == Kind::Shaders {
             for k in [
                 "LARP_MODS_DIR",
@@ -240,6 +304,14 @@ impl LaunchContext {
     pub(crate) fn inherited(&self, key: &str) -> Option<&OsStr> {
         self.env.value(key)
     }
+}
+
+fn find_executable(env: &Environment, name: &str) -> Option<PathBuf> {
+    use std::os::unix::fs::PermissionsExt;
+    let path = env.path("PATH")?;
+    std::env::split_paths(&path).map(|dir| dir.join(name)).find(|file| {
+        file.metadata().is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
+    })
 }
 
 fn checked(cmd: &mut Command) -> Result<String> {

@@ -5114,7 +5114,7 @@ dependencies = [
 
 [[package]]
 name = "zaivi-launcher"
-version = "3.1.11"
+version = "3.1.0-Mamamia"
 dependencies = [
  "anyhow",
  "quick-xml",

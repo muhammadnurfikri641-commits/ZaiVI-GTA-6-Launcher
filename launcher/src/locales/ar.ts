@@ -994,7 +994,7 @@ export default {
   "Scroll Lock": "قفل التمرير",
   "Print Screen": "طباعة الشاشة",
   "Performance overlay key": "مفتاح تراكب الأداء",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "بدّل بين إخفاء تراكب الأداء والعرض البسيط والعرض الكامل. اختر «معطّل» لتعطيل الاختصار.",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "بدّل بين إيقاف العرض وFPS + ms ووقت الإطار والعرض الكامل. اختر إيقاف لتعطيل الاختصار.",
   "Performance overlay size": "حجم عرض مؤشرات الأداء",
   "Perf Alerts": "تنبيهات الأداء",
   "Always": "دائمًا",

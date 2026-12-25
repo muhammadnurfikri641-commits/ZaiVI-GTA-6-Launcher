@@ -20,11 +20,11 @@ SHADERS = (
     "shader-replace/0123456789abcdef.pixel.interface",
 )
 FILES = (
-    "LICENSE", "CHANGELOG.md", "README.md", "vodka.exe",
+    "LICENSE", "README.md", "vodka.exe",
     "licenses/Archivo-OFL.txt",
     "licenses/D3D12MA-LICENSE.txt", "licenses/D3D12MA-NOTICES.txt",
     "licenses/NIS-LICENSE.txt", "licenses/VI-Ultrawide-CREDITS.txt", "linux/README.md",
-    "linux/common.sh", "linux/run.sh", "linux/setup.sh", *SHADERS,
+    "linux/common.sh", "linux/run.sh", "linux/setup.sh", "linux/update.sh", *SHADERS,
 )
 
 
@@ -34,7 +34,7 @@ class PackageTests(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.base = Path(scratch.name)
         self.portable = self.base / "Windows package"
-        self.output = self.base / "vodka-linux-x86_64.tar.gz"
+        self.output = self.base / "zaivi-linux-x86_64.tar.gz"
         self.command = self.base / "package.py"
         shutil.copyfile(Path(__file__).resolve().parents[1] / "package.py", self.command)
         for name in FILES:
@@ -74,11 +74,11 @@ class PackageTests(unittest.TestCase):
     def test_tauri_is_the_only_entry_and_is_byte_exact(self):
         self.package()
         with tarfile.open(self.output) as archive:
-            item = archive.getmember("vodka/vodka-launcher")
+            item = archive.getmember("zaivi-linux-x86_64/zaivi-launcher")
             self.assertEqual((item.mode, item.uid, item.gid, item.mtime), (0o755, 0, 0, 0))
             self.assertEqual(archive.extractfile(item).read(), self.launcher.read_bytes())
             self.assertEqual([n for n in archive.getnames() if "launcher" in n], [item.name])
-            self.assertNotIn("vodka/vodka-launcher.exe", archive.getnames())
+            self.assertNotIn("zaivi-linux-x86_64/zaivi-launcher.exe", archive.getnames())
 
     def test_missing_launcher_arguments_preserve_previous_archive(self):
         self.output.write_bytes(b"previous")
@@ -123,7 +123,7 @@ class PackageTests(unittest.TestCase):
         with tarfile.open(self.output) as archive:
             for ext in extensions:
                 name = stem + ext
-                self.assertEqual(archive.extractfile("vodka/" + name).read(),
+                self.assertEqual(archive.extractfile("zaivi-linux-x86_64/" + name).read(),
                                  (self.portable / name).read_bytes())
 
     def test_payload_and_modes(self):
@@ -141,7 +141,8 @@ class PackageTests(unittest.TestCase):
             regular = [member.name for member in archive if member.isfile()]
             self.assertCountEqual(
                 regular,
-                ["vodka/" + name for name in (*FILES, "vodka-launcher")],
+                ["zaivi-linux-x86_64/" + ("zaivi.exe" if name == "vodka.exe" else name)
+                 for name in FILES] + ["zaivi-linux-x86_64/zaivi-launcher"],
             )
             for item in archive:
                 self.assertEqual((item.uid, item.gid, item.mtime), (0, 0, 0))
@@ -149,14 +150,16 @@ class PackageTests(unittest.TestCase):
                     self.assertEqual(item.mode, 0o755)
                     continue
                 self.assertTrue(item.isfile())
-                name = item.name.removeprefix("vodka/")
-                executable = name.endswith(".sh") or name == "vodka-launcher"
+                name = item.name.removeprefix("zaivi-linux-x86_64/")
+                executable = name.endswith(".sh") or name == "zaivi-launcher"
                 self.assertEqual(item.mode, 0o755 if executable else 0o644)
                 content = archive.extractfile(item).read()
                 if name.endswith(".sh"):
                     self.assertNotIn(b"\r", content)
-                elif name == "vodka-launcher":
+                elif name == "zaivi-launcher":
                     self.assertEqual(content, self.launcher.read_bytes())
+                elif name == "zaivi.exe":
+                    self.assertEqual(content, (self.portable / "vodka.exe").read_bytes())
                 else:
                     self.assertEqual(content, (self.portable / name).read_bytes())
 
@@ -209,8 +212,8 @@ class PackageTests(unittest.TestCase):
 
     def test_rejects_output_inside_portable_directory(self):
         for target in (
-            self.portable / "vodka-linux.tar.gz",
-            self.portable / "shader-replace/nvidia-od/vodka-linux.tar.gz",
+            self.portable / "zaivi-linux.tar.gz",
+            self.portable / "shader-replace/nvidia-od/zaivi-linux.tar.gz",
         ):
             with self.subTest(target=target):
                 self.output = target

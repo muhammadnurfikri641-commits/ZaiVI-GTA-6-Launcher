@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.0-Mamamia - ZaiVI Linux launcher and overlay refresh
+
+- Added three performance overlay layouts: FPS with frame time and real FPS during frame generation, the live frame-time graph, and full diagnostics. Overlay typography and panels now use the ZaiVI visual style.
+- Added an RDR2-inspired keyboard preset with Shift sprint, Space jump, E interact, R reload, Q cover, Tab weapon wheel, Caps Lock focus and M map.
+
 ## 0.9.2 - Flat frame pacing, DualSense support, mod profiles and Vietnamese
 
 ⚠️ AMD Radeon support is experimental (RDNA 2 or newer). Even high-end GPUs may crash, show missing textures or fail to start. Start with FSR and frame generation off.
