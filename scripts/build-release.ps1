@@ -327,6 +327,7 @@ $version = Get-PackageVersion (Join-Path $launcherDir 'src-tauri\Cargo.toml') 'l
 $changelogVersion = ([regex]::Match((Get-Content -Raw -LiteralPath (Join-Path $repo 'CHANGELOG.md')), '(?m)^## (\d\S*)')).Groups[1].Value
 $versions = [ordered]@{
     'launcher/src-tauri/Cargo.toml' = $version
+    'apps/larp/Cargo.toml' = Get-PackageVersion (Join-Path $repo 'apps\larp\Cargo.toml') 'larp'
     'launcher/src-tauri/Cargo.lock' = Get-PackageVersion (Join-Path $launcherDir 'src-tauri\Cargo.lock') 'larp-launcher'
     'launcher/src-tauri/tauri.conf.json' = (Get-Content -Raw -LiteralPath (Join-Path $launcherDir 'src-tauri\tauri.conf.json') | ConvertFrom-Json).version
     'launcher/package.json' = (Get-Content -Raw -LiteralPath (Join-Path $launcherDir 'package.json') | ConvertFrom-Json).version
