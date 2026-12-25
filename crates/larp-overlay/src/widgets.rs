@@ -18,7 +18,7 @@ fn centered(canvas: &mut Canvas, rect: Rect, label: &str, style: TextStyle, colo
     canvas.text(Point::new(x, y), &label, style, colour);
 }
 
-/// The VODKA mark, a rounded square `size` wide.
+/// The ZaiVI mark: a rounded accent square with a white Z and black outline.
 pub fn logo(canvas: &mut Canvas, theme: &Theme, at: Point, size: f32) {
     // Keep the two closed paths in the original SVG's coordinates.
     enum Edge {
@@ -30,12 +30,13 @@ pub fn logo(canvas: &mut Canvas, theme: &Theme, at: Point, size: f32) {
         Line(588, 630), Quad(588, 545, 673, 545), Line(863, 545), Quad(948, 545, 948, 630),
         Line(948, 823), Quad(948, 908, 863, 908), Line(673, 908), Quad(588, 908, 588, 823),
     ];
-    const GLYPH: &[Edge] = &[
-        Line(622, 644), Quad(615, 621, 636, 621), Line(690, 621), Quad(708, 621, 715, 640),
-        Line(766, 780), Line(825, 655), Quad(852, 585, 916, 612), Quad(929, 619, 922, 632),
-        Quad(858, 618, 835, 671), Quad(882, 637, 907, 666), Quad(868, 655, 814, 716),
-        Quad(865, 681, 893, 696), Quad(853, 696, 798, 766), Quad(830, 734, 875, 732),
-        Line(818, 841), Quad(807, 861, 790, 861), Line(749, 861), Quad(721, 861, 708, 831),
+    const Z_BORDER: &[Edge] = &[
+        Line(652, 610), Line(884, 610), Line(884, 660), Line(740, 790), Line(884, 790),
+        Line(884, 842), Line(652, 842), Line(652, 790), Line(796, 660), Line(652, 660),
+    ];
+    const Z_FILL: &[Edge] = &[
+        Line(670, 628), Line(866, 628), Line(866, 652), Line(716, 807), Line(866, 807),
+        Line(866, 824), Line(670, 824), Line(670, 798), Line(820, 642), Line(670, 642),
     ];
     const STEPS: usize = 8;
     if !size.is_finite() || size <= 0.0 {
@@ -44,8 +45,12 @@ pub fn logo(canvas: &mut Canvas, theme: &Theme, at: Point, size: f32) {
     // viewBox="588 545 360 363", centred in a square viewport.
     let scale = size / 363.0;
     let point = |x, y| Point::new(at.x + (f32::from(x) - 586.5) * scale, at.y + (f32::from(y) - 545.0) * scale);
-    let mut points = Vec::with_capacity(GLYPH.len() * STEPS);
-    for (path, colour) in [(SQUARE, theme.accent), (GLYPH, theme.on_accent)] {
+    let mut points = Vec::with_capacity(Z_BORDER.len() * STEPS);
+    for (path, colour) in [
+        (SQUARE, theme.accent),
+        (Z_BORDER, Rgb::hex(0x000000)),
+        (Z_FILL, WHITE),
+    ] {
         points.clear();
         let mut start = at;
         for edge in path {
