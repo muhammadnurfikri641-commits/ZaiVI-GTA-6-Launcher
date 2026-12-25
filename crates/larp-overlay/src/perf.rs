@@ -171,6 +171,32 @@ mod tests {
     }
 
     #[test]
+    fn fps_only_keeps_zaivi_identity_rate_and_frame_time() {
+        let view = PerfView {
+            version: "3.2-Prabsky".into(),
+            fps: Some(60.0),
+            frame_ms: Some(16.7),
+            fps_only: true,
+            frame_generation: Some(FrameGeneration {
+                backend: "DLSS".into(),
+                ratio: 3.0,
+                fps: 180.0,
+            }),
+            frames_ms: vec![16.0, 17.0],
+            render: Some(([1280, 720], [1920, 1080])),
+            lows: Some(Lows { one_percent_ms: 20.0, tenth_percent_ms: 25.0, longest_ms: 30.0 }),
+            full: Some(Box::default()),
+            ..PerfView::default()
+        };
+        let layout = Layout::new(&view);
+        assert_eq!(layout.blocks.len(), 3);
+        assert!(matches!(layout.blocks[0].1, Block::Header("3.2-Prabsky")));
+        assert!(matches!(layout.blocks[1].1, Block::Rate { displayed: 180.0, real: Some(60.0) }));
+        assert!(matches!(layout.blocks[2].1, Block::Line { label: "Frame time", .. }));
+        check_size(&view, 1.0);
+    }
+
+    #[test]
     fn compact_graph_ends_at_the_corners_and_joins_the_warning() {
         let mut v = PerfView {
             fps: Some(62.0), frame_ms: Some(16.1), render: Some(([1280, 720], [1920, 1080])),
@@ -231,6 +257,7 @@ mod tests {
             version: long.clone(),
             fps: Some(f32::MAX),
             frame_ms: Some(f32::INFINITY),
+            fps_only: false,
             frame_generation: Some(FrameGeneration { backend: long.clone(), ratio: 4.0, fps: 9999.0 }),
             render: Some(([u32::MAX; 2], [u32::MAX; 2])),
             lows: Some(Lows { one_percent_ms: 0.0, tenth_percent_ms: f32::NAN, longest_ms: f32::MAX }),

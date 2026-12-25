@@ -526,11 +526,11 @@ options! {
         "menu_key" => row("Settings menu key", "Open or close settings. Reset to restore F10."),
         "first_person_key" => row("First-person key", "Choose Off to free F7 for another action."),
         "perf_overlay" => row("Performance overlay",
-            "Choose FPS and frame time, a live frame-time graph, or full performance details."),
+            "Choose FPS + ms, FPS + ms with a live frame-time graph, or full performance details."),
         "panel_scale" => row("Performance overlay size",
             "Size of the performance overlay. Large sizes shrink to fit your screen.").slider(),
         "panel_key" => row("Performance overlay key",
-            "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut."),
+            "Cycle the overlay between Off, FPS + ms, FPS + ms + graph, and Full details. Choose Off to disable the shortcut."),
         "panel_position" => row("Performance overlay position",
             "Choose which corner of the screen shows the performance overlay."),
         "menu_scale" => row("Settings menu size",
@@ -710,6 +710,9 @@ pub(super) fn words(key: &str) -> Words {
 
 pub(super) fn choice(key: &str, text: &'static str) -> Cow<'static, str> {
     Cow::Borrowed(match (key, text) {
+        ("perf_overlay", "fps") => "FPS + ms",
+        ("perf_overlay", "simple") => "FPS + ms + graph",
+        ("perf_overlay", "full") => "Full details",
         ("panel_key", "pageup") => "Page Up",
         ("controller_connection", "usb") => "USB",
         (key, _) if key.starts_with("controller_edge_") => return capital(text).into(),

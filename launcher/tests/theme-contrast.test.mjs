@@ -25,16 +25,16 @@ function readable(label, foreground, background) {
   assert.ok(contrast >= 4.5, label + ' contrast ' + contrast.toFixed(2))
 }
 
-test('both pickers offer six named presets that need no saved overrides', () => {
+test('both pickers offer the five ZaiVI presets that need no saved overrides', () => {
   assert.deepEqual(PALETTE_PRESETS.map(({ id, name }) => [id, name]), [
-    ['ember', 'VODKA'], ['obsidian', 'Obsidian'], ['paper', 'Paper'],
-    ['vice', 'Vice'], ['ocean', 'Ocean'], ['leonida', 'Leonida'],
+    ['ink', 'Black & White'], ['zaivi-blue', 'ZaiVI Blue'], ['blue-white', 'Blue & White'],
+    ['forest-gold', 'Green, Black & Gold'], ['custom', 'Custom'],
   ])
-  for (const { id, tokens, scheme } of PALETTE_PRESETS) {
+  for (const { id, backendPreset, tokens, scheme } of PALETTE_PRESETS) {
     const theme = buildThemeForPreset(id)
-    assert.deepEqual(theme, { preset: id, colors: {} })
+    assert.deepEqual(theme, { preset: id === 'zaivi-blue' ? id : backendPreset, colors: tokens })
     assert.equal(detectActivePreset(theme), id)
-    assert.equal(scheme, id === 'paper' ? 'light' : 'dark')
+    assert.equal(scheme, id === 'blue-white' ? 'light' : 'dark')
     assert.deepEqual(Object.keys(tokens).sort(), THEME_TOKENS.map(({ key }) => key).sort())
     assert.deepEqual(resolveEffectiveTokens(theme), tokens)
   }
@@ -46,12 +46,12 @@ test('legacy themes retain their saved surfaces and overrides outside the picker
     assert.equal(detectActivePreset(theme), preset)
     assert.deepEqual(resolveEffectiveTokens(theme), { ...getPreset(preset).tokens, bg, accent: '#123456' })
   }
-  const ink = { preset: 'obsidian', colors: { ...getPreset('ink').tokens } }
+  const ink = { preset: 'black-white', colors: { ...getPreset('ink').tokens } }
   assert.equal(detectActivePreset(ink), 'ink')
   assert.equal(hasCustomTokenOverrides(ink), false)
-  assert.equal(resolveEffectiveTokens(ink)['bg-elevated'], '#080808')
+  assert.equal(resolveEffectiveTokens(ink)['bg-elevated'], '#090909')
   ink.colors.accent = '#123456'
-  assert.equal(detectActivePreset(ink), 'obsidian')
+  assert.equal(detectActivePreset(ink), 'ink')
   assert.equal(hasCustomTokenOverrides(ink), true)
   assert.deepEqual(resolveEffectiveTokens(ink), ink.colors)
 })
@@ -59,8 +59,16 @@ test('legacy themes retain their saved surfaces and overrides outside the picker
 test('theme defaults keep descriptions and warnings readable on their actual surfaces', () => {
   const themes = css('theme.css')
   assert.match(css('shell.css').split('.profile-note {')[1].split('}')[0], /color: var\(--fg-muted\);/)
-  const legacy = ['zinc', 'chalk', 'ink'].map(getPreset)
+  const legacy = ['zinc', 'chalk'].map(getPreset)
   for (const { id, tokens, scheme } of [...PALETTE_PRESETS, ...legacy]) {
+    if (id === 'custom') {
+      for (const surface of ['bg', 'bg-elevated', 'surface', 'surface-hover']) {
+        for (const text of ['fg', 'fg-muted']) {
+          readable(id + ' ' + text + ' on ' + surface, rgb(tokens[text]), rgb(tokens[surface]))
+        }
+      }
+      continue
+    }
     const rules = themes.split(`[data-theme="${id}"] {`)[1].split('}')[0]
     assert.ok(rules.includes(`color-scheme: ${scheme};`), id)
     readable(id + ' accent text', rgb(tokens['accent-fg']), rgb(tokens.accent))

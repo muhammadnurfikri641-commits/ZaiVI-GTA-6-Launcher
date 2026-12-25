@@ -1,9 +1,11 @@
 # Changelog
 
-## 3.2.0-Prabsky - Linux memory and streaming optimization
+## 3.2-Prabsky - Linux memory and streaming optimization
 
 - Reclaim returned GPU pages in bounded background sweeps after DirectStorage reads finish, including blocks that become idle after the last read.
 - Reuse retained DirectStorage scratch buffers to reduce repeated allocations during streamed asset decompression.
+- Restore all three in-game performance overlay modes in the runtime: FPS + ms, FPS + ms with the frame-time graph, and full diagnostics. The compact mode retains the ZaiVI logo, name, version, and real FPS when frame generation is active.
+- Keep memory alerts and diagnostic cards out of the FPS-only layout.
 - Preserve ZaiVI's launcher and in-game overlay design. These runtime changes do not add an always-on background process or a mining component.
 
 ## 0.9.2 - Flat frame pacing, DualSense support, mod profiles and Vietnamese

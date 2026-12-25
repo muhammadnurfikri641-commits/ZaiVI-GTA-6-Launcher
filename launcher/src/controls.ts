@@ -819,7 +819,7 @@ export const friendlyDescriptions: Record<string, string> = {
   traffic_density: 'Fewer vehicles can improve FPS in busy areas.',
   menu_key: 'Open or close settings. Reset to restore F10.',
   first_person_key: 'Choose Off to free F7 for another action.',
-  panel_key: 'Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.',
+  panel_key: 'Cycle the overlay between Off, FPS + ms, FPS + ms + graph, and Full details. Choose Off to disable the shortcut.',
   panel_scale: 'Resize the performance overlay and its text.',
   left_stick_sensitivity: 'Adjusts left stick speed. Below 100% caps movement speed.',
   left_stick_curve: 'Quadratic gives finer precision on small stick movements.',
@@ -892,8 +892,8 @@ export const segmentedTitleControls: Record<string, SegmentedOption[]> = {
   perf_overlay: [
     { value: 'off', label: 'Off', matches: ['default', 'off'] },
     { value: 'fps', label: 'FPS + ms' },
-    { value: 'simple', label: 'Frame time' },
-    { value: 'full', label: 'Full' },
+    { value: 'simple', label: 'FPS + ms + graph' },
+    { value: 'full', label: 'Full details' },
   ],
   perf_alerts: [
     { value: 'auto', label: 'Auto', matches: ['default', 'auto'] },

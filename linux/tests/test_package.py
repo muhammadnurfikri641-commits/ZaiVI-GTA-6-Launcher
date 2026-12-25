@@ -66,9 +66,10 @@ class PackageTests(unittest.TestCase):
         marker = f"VODKA-BUILD-ID:{build};".encode()
         (self.portable / "vodka.exe").write_bytes(marker)
         header = b"\x7fELF\x02\x01\x01".ljust(16, b"\0") + b"\x03\x00\x3e\x00"
-        source = f"VODKA-SOURCE:{commit}:1.2.3;".encode()
+        version = "3.2.0-Prabsky"
+        source = f"VODKA-SOURCE:{commit}:{version};".encode()
         path.write_bytes(header.ljust(64, b"\0") + marker + b"\r\n\0" + source)
-        return ["--native", path, "--commit", commit, "--version", "1.2.3",
+        return ["--native", path, "--commit", commit, "--version", version,
                 "--build-id", build, "--sha256", hashlib.sha256(path.read_bytes()).hexdigest()]
 
     def test_tauri_is_the_only_entry_and_is_byte_exact(self):
@@ -93,7 +94,7 @@ class PackageTests(unittest.TestCase):
         blob = path.read_bytes()
         for bad in (blob[:17], blob.replace(b"ELF", b"BAD"), blob.replace(b"\x3e\0", b"\xb7\0"),
                     blob.replace(b"\x02\x01", b"\x01\x02"), blob.replace(b"BUILD-ID", b"missing"),
-                    blob.replace(b"20260101", b"20261231"), blob.replace(b"1.2.3", b"1.2.4"),
+                    blob.replace(b"20260101", b"20261231"), blob.replace(b"3.2.0-Prabsky", b"3.2.1-Prabsky"),
                     blob + b"VODKA-BUILD-ID:bbbbbbbbbbbb-20260101000000;"):
             path.write_bytes(bad)
             self.package(args=[*args[:-1], hashlib.sha256(bad).hexdigest()], success=False)

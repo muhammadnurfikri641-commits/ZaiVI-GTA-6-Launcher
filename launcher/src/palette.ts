@@ -315,8 +315,12 @@ export function detectActivePreset(theme: Theme): PresetId {
 
 export function hasCustomTokenOverrides(theme: Theme): boolean {
   const active = detectActivePreset(theme)
-  if (active === 'ink' || active === 'custom' || active === 'blue-white' || active === 'forest-gold') return false
-  return Object.keys(theme.colors).length > 0
+  if (active === 'custom') return false
+  const preset = getPreset(active)
+  return THEME_TOKENS.some(({ key }) => {
+    const value = theme.colors[key]
+    return typeof value === 'string' && value.toLowerCase() !== preset.tokens[key].toLowerCase()
+  })
 }
 
 export function buildThemeForPreset(id: PresetId): Theme {

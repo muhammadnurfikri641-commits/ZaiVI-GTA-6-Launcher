@@ -1575,7 +1575,7 @@ pub const SETTINGS: &[Setting] = &[
         key: "perf_overlay",
         page: Page::Picture,
         label: "Performance overlay",
-        about: "Choose FPS and frame time, a live frame-time graph, or full performance details.",
+        about: "Choose FPS + ms, FPS + ms with a live frame-time graph, or full performance details.",
         target: Target::PerfOverlay,
         choices: &[c("off", 0.0), c("fps", 1.0), c("simple", 2.0), c("full", 3.0)],
         when: When::Now,

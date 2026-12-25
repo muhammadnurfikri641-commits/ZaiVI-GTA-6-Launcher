@@ -183,9 +183,10 @@ mod tests {
         for row in rows {
             assert!(row[264..].iter().all(|pixel| *pixel == theme.bg.0));
         }
-        // The real rate and its label both occupy the bottom line.
+        // The real rate and its label occupy the secondary column on the
+        // bottom line, inside the panel padding.
         let ink = |x| picture.pixels.chunks_exact(280).skip(18).any(|row| row[x] != theme.bg.0);
-        assert!((250..264).any(ink));
+        assert!((130..250).any(ink));
     }
 
     #[test]

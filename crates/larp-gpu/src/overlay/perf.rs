@@ -717,7 +717,11 @@ mod sampler {
                 fps_only: Size::of(self.toggles) == Size::Fps,
                 render: crate::dlss::dispatch_sizes().map(|[rw, rh, ow, oh]| ([rw, rh], [ow, oh])),
                 lows: super::frame_lows(self.minute.iter().copied()),
-                limiter: diagnosis.filter(|d| full || d.is_memory()).and_then(|d| d.limiter()),
+                // The FPS-only mode is intentionally just identity, rate and
+                // frame time. Alerts belong to the graph/full layouts.
+                limiter: (full || Size::of(self.toggles) != Size::Fps)
+                    .then(|| diagnosis.filter(|d| full || d.is_memory()).and_then(|d| d.limiter()))
+                    .flatten(),
                 full: full.then(|| Box::new(self.full())),
             }
         }

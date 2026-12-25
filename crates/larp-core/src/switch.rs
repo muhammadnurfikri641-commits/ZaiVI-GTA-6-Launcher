@@ -17,6 +17,18 @@ pub fn on(name: &str) -> bool {
     value_on(name, std::env::var_os(name).as_deref())
 }
 
+/// Whether an already-read value explicitly disables a switch. An unset
+/// value is not considered off so callers can preserve their own defaults.
+pub fn is_off(value: Option<&str>) -> bool {
+    matches!(said(value.map(OsStr::new)), Said::Off)
+}
+
+/// Whether an already-read value enables a switch. Unknown non-empty values
+/// remain enabled, matching [`on`]'s documented fallback.
+pub fn is_on(value: Option<&str>) -> bool {
+    matches!(said(value.map(OsStr::new)), Said::On | Said::Unknown(_))
+}
+
 /// Read a switch from a value already read, as [`on`] does; `name` is only
 /// for the warning.
 fn value_on(name: &str, value: Option<&OsStr>) -> bool {
@@ -78,7 +90,7 @@ fn said(value: Option<&OsStr>) -> Said<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Said, said, value_on, word_in};
+    use super::{Said, is_off, is_on, said, value_on, word_in};
     use std::ffi::OsStr;
 
     fn said_str(value: &str) -> Said<'_> {
@@ -107,6 +119,20 @@ mod tests {
     fn on_words() {
         for value in ["1", "on", "yes", "TRUE", " 1 "] {
             assert_eq!(said_str(value), Said::On, "{value:?} should be an on word");
+        }
+    }
+
+    #[test]
+    fn cached_switch_values_preserve_unset_defaults() {
+        assert!(!is_off(None));
+        assert!(!is_on(None));
+        for value in ["0", "off", "false", "no", ""] {
+            assert!(is_off(Some(value)), "{value:?}");
+            assert!(!is_on(Some(value)), "{value:?}");
+        }
+        for value in ["1", "on", "true", "yes", "custom"] {
+            assert!(is_on(Some(value)), "{value:?}");
+            assert!(!is_off(Some(value)), "{value:?}");
         }
     }
 
