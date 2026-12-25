@@ -297,7 +297,15 @@ impl LaunchContext {
             report = checked(command("setup.sh").arg("--check"))?;
         }
         let mut dry = command("run.sh");
-        dry.arg("--print-env").args(child.get_args().skip(1));
+        // GameMode wraps the real script as `gamemoderun -- /bin/bash
+        // run.sh ...`. Preflight must pass only run.sh's own arguments, or
+        // the wrapper executable and script path look like duplicate games.
+        let script_args = child.get_args().skip(if self.gamemoderun.is_some() {
+            3 // `--`, `/bin/bash`, and the run.sh path
+        } else {
+            1 // the run.sh path
+        });
+        dry.arg("--print-env").args(script_args);
         report.push_str(&checked(&mut dry)?);
         Ok(report)
     }
