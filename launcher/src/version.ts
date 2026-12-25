@@ -1,3 +1,3 @@
 export function displayVersion(version: string): string {
-  return version.replace(/^(\d+\.\d+)\.\d+(-Mamamia)$/, '$1$2')
+  return version.replace(/^(\d+\.\d+)\.\d+(-Prabsky)$/, '$1$2')
 }

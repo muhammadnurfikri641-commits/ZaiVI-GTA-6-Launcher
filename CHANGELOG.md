@@ -1,9 +1,10 @@
 # Changelog
 
-## 3.1.0-Mamamia - ZaiVI Linux launcher and overlay refresh
+## 3.2.0-Prabsky - Linux memory and streaming optimization
 
-- Added three performance overlay layouts: FPS with frame time and real FPS during frame generation, the live frame-time graph, and full diagnostics. Overlay typography and panels now use the ZaiVI visual style.
-- Added an RDR2-inspired keyboard preset with Shift sprint, Space jump, E interact, R reload, Q cover, Tab weapon wheel, Caps Lock focus and M map.
+- Reclaim returned GPU pages in bounded background sweeps after DirectStorage reads finish, including blocks that become idle after the last read.
+- Reuse retained DirectStorage scratch buffers to reduce repeated allocations during streamed asset decompression.
+- Preserve ZaiVI's launcher and in-game overlay design. These runtime changes do not add an always-on background process or a mining component.
 
 ## 0.9.2 - Flat frame pacing, DualSense support, mod profiles and Vietnamese
 
