@@ -9,6 +9,7 @@ import {
   PALETTE_PRESETS, detectActivePreset, getPreset, hasCustomTokenOverrides, resolveEffectiveTokens,
 } from '../../palette'
 import { isNvidiaGpu, renderFieldByKey, renderLaunchFieldRow, renderPathSettingRow, tx } from '../../render'
+import { displayVersion } from '../../version'
 import { renderUiScaleControl } from '../../scale'
 import { state } from '../../state'
 import { esc } from '../../ui'
@@ -17,6 +18,22 @@ import { renderRemapNote, renderRemapRow } from '../remap'
 import { renderLauncherRows } from '../settings-launcher-rows'
 import { renderPresetRow, consoleField, renderConsoleProfileControl } from './presets'
 import type { Section } from './sections'
+
+const linuxEnvironmentPresets = [
+  { key: 'MANGOHUD', value: '1', label: 'MangoHud', detail: 'Show MangoHud while the game runs.' },
+  { key: 'PROTON_ENABLE_WAYLAND', value: '1', label: 'Proton Wayland', detail: 'Try Proton’s native Wayland driver when this Proton build supports it.' },
+  { key: 'PROTON_LOG', value: '1', label: 'Proton logging', detail: 'Write a Proton log for troubleshooting; turn it off after collecting logs.' },
+  { key: 'RADV_PERFTEST', value: 'gpl', label: 'RADV GPL (AMD)', detail: 'Mesa RADV only. Try GPL pipeline support on AMD; leave unset on NVIDIA.' },
+]
+
+function renderEnvironmentSection(): string {
+  const entries = Object.entries(state.config.environmentVariables ?? {})
+  const gameMode = state.config.linux?.gameMode ?? false
+  const editor = `<div class="environment-editor"><div class="environment-intro"><h2>${tx('Environment variables')}</h2><p>${tx('Add launch-time variables such as MANGOHUD=1 or PROTON_ENABLE_WAYLAND=1. They apply to the game and shader preparation.')}</p></div><div class="environment-list">${entries.map(([key, value], index) => `<div class="environment-entry"><label><span>${tx('Name')}</span><input class="input" data-env-index="${index}" data-env-part="key" value="${esc(key)}" spellcheck="false" placeholder="MANGOHUD"></label><label><span>${tx('Value')}</span><input class="input" data-env-index="${index}" data-env-part="value" value="${esc(value)}" spellcheck="false" placeholder="1"></label><button type="button" class="btn sm danger" data-env-remove="${index}">${tx('Remove')}</button></div>`).join('')}</div><button type="button" class="btn" data-env-add>+ ${tx('Add variable')}</button></div>`
+  const presets = state.config.linux ? `<section class="environment-card"><div><h2>${tx('Linux and CachyOS')}</h2><p>${tx('Optional Proton and Linux integrations. Each preset only adds its environment variable; remove it any time below.')}</p></div><div class="environment-presets">${linuxEnvironmentPresets.map(({ key, value, label, detail }) => `<article class="environment-preset"><div><strong>${tx(label)}</strong><p>${tx(detail)}</p><code>${key}=${value}</code></div><button type="button" class="btn sm" data-env-preset-key="${key}" data-env-preset-value="${value}">${tx('Add')}</button></article>`).join('')}</div><label class="environment-gamemode"><input type="checkbox" data-game-mode ${gameMode ? 'checked' : ''}><span><strong>${tx('Use GameMode for game launches')}</strong><small>${tx('Runs the game through gamemoderun. Requires the GameMode package; shader preparation is not wrapped.')}</small></span></label></section>` : ''
+  const community = `<section class="environment-card environment-community"><div><h2>${tx('ZaiVI community')}</h2><p>${tx('Join the community for help and updates.')}</p></div><button type="button" class="btn" data-action="open-link" data-link="discord">${tx('Open Discord')}</button></section>`
+  return `${editor}${presets}${community}`
+}
 
 function renderAppearanceSection(): string {
   const active = detectActivePreset(state.config.theme)
@@ -150,9 +167,12 @@ export function renderSection(section: Section, filtering: boolean): string {
         group('Behavior', fields(['autoMinimize', 'autoRuntimes']) + renderLauncherRows() + renderSubviewLink('version')) +
         group('Folders', gameTabPathKeys.map(renderPathSettingRow).join('')) +
         (state.boot?.platform?.runnerChoices.length ? renderPins() : '')
+    case 'environment': {
+      return renderEnvironmentSection()
+    }
     case 'version':
       return filtering ? '' : `<div class="version-view">
-        <h2>${tx('Installed v{0}', state.boot.appVersion)}</h2>
+        <h2>${tx('Installed v{0}', displayVersion(state.boot.appVersion))}</h2>
         ${state.boot.platform?.updateMode === 'manual'
           ? `<button class="btn" data-action="open-link" data-link="releases">${icons.download}${tx('Open releases')}</button>`
           : `<button class="btn" data-action="check-update">${icons.refresh}${tx('Check for updates')}</button>

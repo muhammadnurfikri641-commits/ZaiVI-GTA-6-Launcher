@@ -1340,7 +1340,7 @@ fn overlay_key_persists_the_same_mode_as_the_menu() {
     let text = "[picture]\r\nperf_overlay = simple ; keep\r\n";
     std::fs::write(&path, text).unwrap();
     crate::settings::load(path.clone());
-    for (mode, name) in [(Size::Full, "full"), (Size::Off, "default"), (Size::Simple, "simple")] {
+    for (mode, name) in [(Size::Full, "full"), (Size::Off, "default"), (Size::Fps, "fps"), (Size::Simple, "simple")] {
         cycle_overlay();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), text.replace("simple", name));
         crate::settings::load(path.clone());
@@ -1357,8 +1357,8 @@ fn overlay_environment_does_not_replace_the_saved_mode() {
     let text = "perf_overlay = simple\n";
     std::fs::write(&path, text).unwrap();
     crate::settings::load(path.clone());
-    assert_eq!(perf::size(), Size::Full);
-    for mode in [Size::Off, Size::Simple, Size::Full] {
+    assert_eq!(perf::size(), Size::Fps);
+    for mode in [Size::Simple, Size::Full, Size::Off, Size::Fps] {
         cycle_overlay();
         assert_eq!(perf::size(), mode);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
@@ -1376,7 +1376,7 @@ fn overlay_cycles_through_failed_saves_and_recovers() {
     crate::settings::load(path.clone());
     // Refuse writes deterministically, including when running with elevated permissions.
     std::fs::write(&path, b"\0").unwrap();
-    for mode in [Size::Full, Size::Off, Size::Simple] {
+    for mode in [Size::Full, Size::Off, Size::Fps, Size::Simple] {
         cycle_overlay();
         assert_eq!(perf::size(), mode);
         let guard = state();

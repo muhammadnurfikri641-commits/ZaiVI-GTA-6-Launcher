@@ -66,7 +66,7 @@ reject() {
 }
 
 mv "$package/vodka.exe" "$scratch/core"
-reject '/vodka.exe. Extract the complete portable ZIP' bash "$run" --print-env --config
+reject 'Missing ZaiVI runtime in' bash "$run" --print-env --config
 mv "$scratch/core" "$package/vodka.exe"
 reject 'selected runtime changed' env VODKA_EXPECTED_CORE="$scratch/other.exe" bash "$setup" --install-compiler
 reject 'Missing Microsoft shader compiler' env VODKA_EXPECTED_CORE="$package/vodka.exe" bash "$setup" --check
@@ -87,7 +87,7 @@ reject 'Compiler checksum mismatch' env DLL=bad bash "$setup" --install-compiler
 bash "$setup" --install-compiler
 bash "$setup" --install-compiler
 [[ $(cat "$compiler") == compiler && $(wc -l < "$RECORD.curl") == 3 ]]
-if compgen -G "$package/.vodka-compiler.*" >/dev/null; then exit 1; fi
+if compgen -G "$package/.zaivi-compiler.*" >/dev/null; then exit 1; fi
 
 bash "$setup" --check
 steam=$HOME/.local/share/Steam
@@ -216,7 +216,7 @@ grep -Fxq "LARP_LOG_FILE=$(< "$RECORD.log-path")" "$scratch/preview"
 ln -s "$scratch/other" "$LARP_LINUX_CACHE/last-run.log"
 bash "$run" --config 2> "$scratch/notice"
 grep -Fxq '' "$RECORD.log-path"
-grep -Fq 'Skipping non-regular VODKA log' "$scratch/notice"
+grep -Fq 'Skipping non-regular ZaiVI log' "$scratch/notice"
 unlink "$LARP_LINUX_CACHE/last-run.log"
 printf keep > "$LARP_LINUX_CACHE/last-run.log"
 LARP_LOG_FILE='' bash "$run" --config 2> "$scratch/notice"
@@ -261,9 +261,9 @@ mapfile -d '' -t paths < <(bash "$setup" --print-layout)
 [[ ${paths[0]} == "$package/vodka.exe" && ${paths[1]} == "$package/shader-replace" ]]
 env -u LARP_LINUX_DATA -u LARP_LINUX_CACHE -u WINEPREFIX XDG_DATA_HOME=bad XDG_CACHE_HOME=bad \
     bash "$setup" --check > "$scratch/xdg"
-grep -Fxq "Saves: $HOME/.local/share/vodka/data" "$scratch/xdg"
-grep -Fxq "Cache: $HOME/.cache/vodka" "$scratch/xdg"
-[[ ! -e $HOME/.cache/vodka && ! -e $HOME/.local/share/vodka ]]
+grep -Fxq "Saves: $HOME/.local/share/zaivi/data" "$scratch/xdg"
+grep -Fxq "Cache: $HOME/.cache/zaivi" "$scratch/xdg"
+[[ ! -e $HOME/.cache/zaivi && ! -e $HOME/.local/share/zaivi ]]
 for mode in prepare-shaders translate; do
     LARP_GAME_DIR=/wrong bash "$run" "--$mode" "$scratch/Title %1" -- --pipelines
     mapfile -d '' -t args < "$RECORD"

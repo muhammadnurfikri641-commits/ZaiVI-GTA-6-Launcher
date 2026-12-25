@@ -54,6 +54,21 @@ function runnerPath(key: RunnerPath, options: LinuxOptions): string {
   const hint = (key === 'protonPrefix' && !initial?.protonPrefix && hints?.[0]) ||
     (key === 'winePrefix' && !initial?.winePrefix && hints?.[1]) || t('Auto')
   const disabled = runnerBlocked() ? ' disabled' : ''
+  const installs = key === 'proton' ? state.boot.platform.protonInstallations ?? [] : []
+  if (key === 'proton' && installs.length) {
+    const known = installs.some(([, path]) => path === value)
+    const choices = installs.map(([label, path]) => `<option value="${esc(path)}"${path === value ? ' selected' : ''}>${esc(label)}</option>`).join('')
+    return `<div class="setting-row is-path-row proton-choice-row">
+      <label class="setting-label" for="runner-proton">${tx('Proton version')}</label>
+      <div class="path-input-group">
+        <select id="runner-proton" class="select-native runner-install-picker" aria-label="${tx('Detected Proton installations')}" data-runner-field="proton"${disabled}>
+          ${!value ? `<option value="" selected disabled>${tx('Choose detected Proton')}</option>` : ''}
+          ${!known && value ? `<option value="${esc(value)}" selected>${tx('Custom Proton')}</option>` : ''}${choices}
+        </select>
+        <button type="button" class="btn sm" data-runner-action="proton"${disabled}>${icons.folder}${tx('Browse')}</button>
+      </div>
+    </div>`
+  }
   return `<div class="setting-row is-path-row">
     <label class="setting-label" for="runner-${key}">${tx(runnerLabels[key])}</label>
     <div class="path-input-group">

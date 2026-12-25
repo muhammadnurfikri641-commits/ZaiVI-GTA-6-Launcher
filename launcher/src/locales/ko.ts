@@ -1023,7 +1023,7 @@ export default {
   "Scroll Lock": "Scroll Lock",
   "Print Screen": "Print Screen",
   "Performance overlay key": "성능 오버레이 단축키",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "성능 오버레이를 끄기, 간단히, 자세히 순서로 전환합니다. 단축키를 사용하지 않으려면 끄기를 선택하세요.",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "끔, FPS + ms, 프레임 시간, 전체 보기 순서로 전환합니다. 단축키를 끄려면 끔을 선택하세요.",
   "Performance overlay size": "성능 오버레이 크기",
   "Perf Alerts": "성능 알림",
   "Always": "항상",

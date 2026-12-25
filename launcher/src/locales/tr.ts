@@ -994,7 +994,7 @@ export default {
   "Scroll Lock": "Scroll Lock",
   "Print Screen": "Print Screen",
   "Performance overlay key": "Performans göstergesi tuşu",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "Kapalı, basit ve tam görünüm arasında geçiş yapar. Kısayolu devre dışı bırakmak için Kapalı seçeneğini seçin.",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "Kapalı, FPS + ms, kare süresi ve tam görünüm arasında geçiş yapar. Kısayolu kapatmak için Kapalı’yı seçin.",
   "Performance overlay size": "Performans göstergesi boyutu",
   "Perf Alerts": "Performans uyarıları",
   "Always": "Her zaman",

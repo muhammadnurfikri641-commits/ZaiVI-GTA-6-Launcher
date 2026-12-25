@@ -110,6 +110,7 @@ import './style.css'
 import './shell.css'
 import './redesign.css'
 import './brand-dawn.css'
+import './zaivi-shell.css'
 import { showRow, stepRow } from './pages/settings/selector'
 
 function wireEvents(): void {
@@ -179,6 +180,23 @@ function wireEvents(): void {
         await runFirstRunAction(button, pickPath, launchProcess)
       } else if (button.dataset.shortcut) {
         await editShortcut(button.dataset.shortcut, flushPendingWrites)
+      } else if (button.dataset.envPresetKey && button.dataset.envPresetValue !== undefined) {
+        const env = state.config.environmentVariables ??= {}
+        env[button.dataset.envPresetKey] = button.dataset.envPresetValue
+        await saveConfig(t('Environment variables'))
+        drawSettingsTabContent()
+      } else if (button.hasAttribute('data-env-add')) {
+        const env = state.config.environmentVariables ??= {}
+        let name = 'NEW_VARIABLE', suffix = 2
+        while (Object.hasOwn(env, name)) name = `NEW_VARIABLE_${suffix++}`
+        env[name] = ''
+        await saveConfig(t('Environment variables'))
+        drawSettingsTabContent()
+      } else if (button.dataset.envRemove !== undefined) {
+        const rows = [...document.querySelectorAll<HTMLElement>('.environment-entry')]
+        const row = rows[Number(button.dataset.envRemove)]
+        const key = row?.querySelector<HTMLInputElement>('[data-env-part=key]')?.value.trim()
+        if (key) { delete state.config.environmentVariables[key]; await saveConfig(t('Environment variables')); drawSettingsTabContent() }
       } else if (button.dataset.action) {
         await runAction(button.dataset.action, button)
         if (button.dataset.action.startsWith('setup-') && state.firstRunPending && state.tab === 'Play') renderPane()
@@ -363,6 +381,23 @@ function wireEvents(): void {
       const key = target.dataset.swatchPicker
       const isCore = CORE_TOKEN_KEYS.includes(key as (typeof CORE_TOKEN_KEYS)[number])
       applyTokenColorChange(key, target.value, isCore)
+    } else if (target.dataset.gameMode !== undefined && target instanceof HTMLInputElement) {
+      if (!state.config.linux) return
+      state.config.linux.gameMode = target.checked
+      void saveConfig(t('GameMode settings')).catch(error => setNotice(error, true))
+    } else if (target.dataset.envPart) {
+      const env: Record<string, string> = {}
+      let valid = true
+      for (const row of document.querySelectorAll<HTMLElement>('.environment-entry')) {
+        const key = row.querySelector<HTMLInputElement>('[data-env-part=key]')?.value.trim() ?? ''
+        const value = row.querySelector<HTMLInputElement>('[data-env-part=value]')?.value ?? ''
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || Object.hasOwn(env, key)) { valid = false; break }
+        env[key] = value
+      }
+      if (!valid) { target.setAttribute('aria-invalid', 'true'); return }
+      state.config.environmentVariables = env
+      target.removeAttribute('aria-invalid')
+      void saveConfig(t('Environment variables')).catch(error => setNotice(error, true))
     } else if (target.dataset.swatchHex) {
       const key = target.dataset.swatchHex
       if (isValidHex(target.value)) {

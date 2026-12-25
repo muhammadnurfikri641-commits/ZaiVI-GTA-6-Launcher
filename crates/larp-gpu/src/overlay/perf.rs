@@ -8,34 +8,37 @@ use std::time::Instant;
 
 use larp_overlay::perf::{Cpu, Lows};
 
-/// The panel's size: off, simple (FPS, frame time, 1% low), or full.
+/// The panel's size: off, rate + frame time, frame-time graph, or full.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Size {
     Off = 0,
-    Simple = 1,
-    Full = 2,
+    Fps = 1,
+    Simple = 2,
+    Full = 3,
 }
 
 impl Size {
     pub fn from_env(text: &str) -> Option<Self> {
         match text.trim().to_ascii_lowercase().as_str() {
             "0" | "off" | "false" | "no" => Some(Self::Off),
-            "mini" | "small" | "simple" => Some(Self::Simple),
-            "1" | "on" | "true" | "yes" | "full" | "2" => Some(Self::Full),
+            "mini" | "small" | "fps" | "compact" | "1" => Some(Self::Fps),
+            "simple" | "graph" | "2" => Some(Self::Simple),
+            "on" | "true" | "yes" | "full" | "3" => Some(Self::Full),
             _ => None,
         }
     }
 
     pub fn of(n: u32) -> Size {
-        match n % 3 {
-            1 => Size::Simple,
-            2 => Size::Full,
+        match n % 4 {
+            1 => Size::Fps,
+            2 => Size::Simple,
+            3 => Size::Full,
             _ => Size::Off,
         }
     }
 }
 
-/// Presses of F9 so far (`Size::of(TOGGLES)` cycles Off -> Simple -> Full -> Off);
+/// Presses of F9 so far (`Size::of(TOGGLES)` cycles Off -> FPS -> Graph -> Full -> Off);
 /// [`UNREAD`] until the environment was read.
 static TOGGLES: AtomicU32 = AtomicU32::new(UNREAD);
 const UNREAD: u32 = u32::MAX;
@@ -52,7 +55,7 @@ fn toggles() -> u32 {
     TOGGLES.load(Ordering::Acquire)
 }
 
-/// Whether the panel shows (simple or full).
+/// Whether the panel is visible.
 pub(super) fn panel_open() -> bool {
     Size::of(toggles()) != Size::Off
 }
@@ -66,7 +69,7 @@ pub fn set_size(target: Size) {
     toggles();
     let mut held = sampler::lock();
     let current = TOGGLES.load(Ordering::Acquire);
-    let step = (target as u32 + 3 - current % 3) % 3;
+    let step = (target as u32 + 4 - current % 4) % 4;
     if step == 0 {
         return;
     }
@@ -77,8 +80,8 @@ pub fn set_size(target: Size) {
             sampler::clear();
             super::hide_corner();
         }
-        Size::Simple | Size::Full => {
-            // Preserve collected frame history when switching Simple -> Full
+        Size::Fps | Size::Simple | Size::Full => {
+            // Preserve collected frame history when switching overlay modes
             // and force an immediate redraw on the next frame.
             if let Some(s) = held.as_mut() {
                 s.switch_session(next);
@@ -711,6 +714,7 @@ mod sampler {
                 frame_ms: rate.map(|(_, ms)| ms),
                 frames_ms: self.times.iter().copied().collect(),
                 frame_generation: rate.and_then(|(fps, _)| self.generated(fg, fps)),
+                fps_only: Size::of(self.toggles) == Size::Fps,
                 render: crate::dlss::dispatch_sizes().map(|[rw, rh, ow, oh]| ([rw, rh], [ow, oh])),
                 lows: super::frame_lows(self.minute.iter().copied()),
                 limiter: diagnosis.filter(|d| full || d.is_memory()).and_then(|d| d.limiter()),

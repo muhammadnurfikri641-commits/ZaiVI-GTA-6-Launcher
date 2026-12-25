@@ -258,6 +258,7 @@ fn build_for_adapter(
         anyhow::bail!(reason);
     }
     let mut child = ctx.child(config, root, kind);
+    for (name, value) in &config.environment_variables { child.env(name, value); }
     child
         .stdin(Stdio::null())
         .stdout(Stdio::piped())

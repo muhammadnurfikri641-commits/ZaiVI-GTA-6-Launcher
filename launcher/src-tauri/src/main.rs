@@ -170,7 +170,7 @@ fn load_when_available(state: &Launcher, waiting: impl FnOnce()) -> Reply<Bootst
     Ok(Bootstrap {
         platform: platform::capabilities(&state.base, &config),
         first_run: first_run && notice.is_none(),
-        app_version: "3.1rc-11".to_owned(),
+        app_version: env!("CARGO_PKG_VERSION").to_owned(),
         system_language: config::system_language(),
         config,
         config_path,
@@ -761,8 +761,9 @@ async fn install_update(
 /// Community links the launcher may open. Only these fixed URLs are accepted.
 const COMMUNITY_LINKS: &[(&str, &str)] = &[
     ("sdk-license", "https://learn.microsoft.com/legal/windows-sdk/license"),
-    ("releases", "https://git.gtahub.st/skuza/vodka/releases"),
+    ("releases", "https://github.com/muhammadnurfikri641-commits/ZaiVI-GTA-6-Launcher/releases"),
     ("report-issue", diagnostics::ISSUE_URL),
+    ("discord", "https://discord.gg/w6HeSRSCB4"),
     ("website", "https://zaivi.local/"),
     ("fluxer", "https://fluxer.gg/KWtkSeP9"),
     ("kofi", "https://ko-fi.com/skuza"),

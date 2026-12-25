@@ -63,6 +63,7 @@ pub(crate) fn host_facts(
     ];
     f.required_checks = vec!["gamefiles", "shaders", "shader-folder", "setup"];
     f.runner_choices = vec!["proton"];
+    f.proton_installations = discover_protons(&Environment::capture());
     f.default_pins = Options::default().pins;
     f.pickers = vec![
         ("gameDir", "fileOrDirectory"),

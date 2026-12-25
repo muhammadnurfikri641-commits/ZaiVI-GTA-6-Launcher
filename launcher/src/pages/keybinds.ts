@@ -164,6 +164,35 @@ function bindingPaths() {
   return { bindingsPath: bindings, gameDir, dataDir }
 }
 
+// RDR2-style PC layout: Shift sprint, Space jump, E interact, R reload,
+// Q cover, Tab weapon wheel, Caps Lock focus, and M map.
+async function applyRdr2Preset(): Promise<void> {
+  if (!state.bindingsState || !state.bindingsSource || state.bindingsLoading) return
+  const bindings = structuredClone(state.bindingsState)
+  const keys: Record<string, string[]> = {
+    MoveUp: ['W'], MoveDown: ['S'], MoveLeft: ['A'], MoveRight: ['D'],
+    Sprint: ['Shift'], RT: ['Mouse1'], LT: ['Mouse2'],
+    A: ['Enter'], B: ['R', 'Backspace'], X: ['Space'], Y: ['E'],
+    LB: ['Tab'], RB: ['Q'], LS: ['Ctrl'], RS: ['C'],
+    Menu: ['Esc'], View: ['M'], DpadUp: ['Up'], DpadDown: ['Down'],
+    DpadLeft: ['Left'], DpadRight: ['Right'],
+    Headlights: ['H'], QuickThrow: ['G'], SwitchShoulder: ['X'], Dive: ['Ctrl'],
+    VehicleAim: ['Mouse2'], Horn: ['N'], Handbrake: ['Space'],
+    AircraftYawLeft: ['Num4'], AircraftYawRight: ['Num6'],
+    AircraftPitchForward: ['Num8'], AircraftPitchBack: ['Num5'], AircraftGear: ['Num0'],
+    Focus: ['CapsLock', 'Mouse4'], RightStickMouse: ['Alt'],
+    LookUp: ['I'], LookDown: ['K'], LookLeft: ['J'], LookRight: ['L'],
+  }
+  for (const [action, assigned] of Object.entries(keys)) bindings.keys[action] = assigned
+  bindings.sprintMode = 'holda'
+  bindings.keyboardDriving = true
+  bindings.nativeActions = true
+  bindings.autoPadLayout = true
+  state.bindingsState = bindings
+  views.drawSettingsTabContent()
+  await persistBindings(t('RDR2-style keyboard preset applied'))
+}
+
 function applyBindings(payload: BindingsPayload): void {
   state.bindingsState = payload.bindings ?? undefined
   state.bindingsSource = payload.source
@@ -441,6 +470,7 @@ function renderKeybindsTab(bindingsOnly = true): string {
       <button type="button" class="btn sm ghost" data-action="reload-bindings" title="${tx('Reload bindings.ini from disk')}">
         ${icons.refresh}<span>${tx('Reload')}</span>
       </button>
+      <button type="button" class="btn sm" data-action="keybind-rdr2" title="${tx('Apply a complete RDR2-style keyboard layout')}">${tx('RDR2-style preset')}</button>
     </div>
 
     ${groupsHtml}`
@@ -668,5 +698,6 @@ export {
   mouseButtonToToken,
   persistBindings,
   refreshBindings,
+  applyRdr2Preset,
   renderKeybindsTab,
 }

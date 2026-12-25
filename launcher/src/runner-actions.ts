@@ -102,6 +102,9 @@ async function commitRunner(key: string, value: string): Promise<void> {
       const focused = document.activeElement === dropdownTarget(field)
       views.renderPane()
       if (focused && document.activeElement === document.body) dropdownTarget(document.getElementById('runner-runner'))?.focus({ preventScroll: true })
+    } else if (saved && key === 'proton') {
+      if (state.tab === 'Settings') views.drawSettingsTabContent()
+      else views.renderPane()
     } else if (state.tab === 'Settings' && pin) {
       if (state.search || state.changedOnly) views.refreshSettingsViewPreservingFocus()
       else syncSettingsCounts()

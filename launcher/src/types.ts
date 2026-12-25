@@ -3,6 +3,7 @@ export type Language =
   | 'auto'
   | 'ar'
   | 'en'
+  | 'id'
   | 'zh-CN'
   | 'zh-TW'
   | 'es'
@@ -18,13 +19,13 @@ export type Language =
   | 'vi'
 export type Tab = 'Play' | 'Settings' | 'Benchmark' | 'Saves' | 'Mods' | 'System' | 'Logs'
 export type ProcessKind = 'play' | 'shaders' | 'profile'
-export type SettingsTab = 'graphics' | 'display' | 'controls' | 'game' | 'launcher' | 'advanced' | 'experimental' | 'keybinds' | 'buttons' | 'version'
+export type SettingsTab = 'graphics' | 'display' | 'controls' | 'game' | 'launcher' | 'advanced' | 'experimental' | 'environment' | 'keybinds' | 'buttons' | 'version'
 export type SprintMode = 'click' | 'hold' | 'tap' | 'holda'
 export type PromptStyle = 'auto' | 'keys' | 'xbox' | 'playstation'
 export type AutoCenterMode = 'auto' | 'off' | 'on'
 export type LogFilter = 'all' | 'game' | 'shaders' | 'launcher' | 'problems'
-export type BackendPresetId = 'ember' | 'obsidian' | 'paper' | 'vice' | 'ocean' | 'leonida' | 'zinc' | 'chalk'
-export type PresetId = BackendPresetId | 'ink' | 'zaivi-blue'
+export type BackendPresetId = 'ember' | 'obsidian' | 'paper' | 'vice' | 'ocean' | 'leonida' | 'zinc' | 'chalk' | 'black-white' | 'blue-white' | 'forest-gold' | 'custom'
+export type PresetId = BackendPresetId | 'ink' | 'zaivi-blue' | 'blue-white' | 'forest-gold' | 'custom'
 
 export interface Paths {
   gameDir: string
@@ -88,6 +89,7 @@ export interface Theme {
 
 export interface LinuxOptions {
   runner: 'proton' | 'wine'
+  gameMode: boolean
   proton: string
   wine: string
   protonPrefix: string
@@ -113,6 +115,7 @@ export interface PlatformFacts {
   cacheDir: string
   logs: string
   runnerChoices: LinuxOptions['runner'][]
+  protonInstallations: [string, string][]
   defaultPins: LinuxOptions['pins']
   pickers: [string, 'directory' | 'fileOrDirectory' | 'file' | 'exe'][]
   prefixes: [string, string] | null
@@ -130,6 +133,7 @@ export interface Config {
   activeProfile: string
   profiles: Record<string, { launch: LaunchOptions; settings: Values }>
   theme: Theme
+  environmentVariables: Record<string, string>
   language: Language
 }
 

@@ -98,20 +98,23 @@ export async function renderReport(
   ctx.fillStyle = theme.accent
   ctx.fillRect(0, 0, WIDTH, 4)
 
-  // Header: VODKA's mark and name, then the title.
+  // Header: ZaiVI's mark and name, then the title.
   const mark = 56
-  // The same mark as the launcher title bar: a rounded square with the V cut out.
+  // The same Z mark as the launcher: white fill with a dark outline.
   ctx.save()
   ctx.translate(MARGIN, 36)
-  ctx.scale(mark / 363, mark / 363)
-  ctx.translate(-588, -545)
-  const square = new Path2D('M588 630Q588 545 673 545H863Q948 545 948 630V823Q948 908 863 908H673Q588 908 588 823Z')
-  square.addPath(new Path2D('M622 644Q615 621 636 621H690Q708 621 715 640L766 780L825 655Q852 585 916 612Q929 619 922 632Q858 618 835 671Q882 637 907 666Q868 655 814 716Q865 681 893 696Q853 696 798 766Q830 734 875 732L818 841Q807 861 790 861H749Q721 861 708 831Z'))
-  ctx.fillStyle = theme.accent
-  ctx.fill(square, 'evenodd')
+  ctx.scale(mark / 100, mark / 100)
+  ctx.fillStyle = '#38bdf8'
+  ctx.fill(new Path2D('M23 0H77Q100 0 100 23V77Q100 100 77 100H23Q0 100 0 77V23Q0 0 23 0Z'))
+  ctx.fillStyle = '#fff'
+  ctx.strokeStyle = '#050b12'
+  ctx.lineWidth = 5
+  const z = new Path2D('M25 28h51v11L44 68h33v12H23V69l32-29H25z')
+  ctx.fill(z)
+  ctx.stroke(z)
   ctx.restore()
   const headX = MARGIN + mark + 14
-  text('VODKA', headX, 66, `700 30px ${theme.display}`, theme.fg)
+  text('ZaiVI', headX, 66, `700 30px ${theme.display}`, theme.fg)
   text(`${locale.title} · ${locale.track}`, headX, 96, `600 20px ${theme.display}`, theme.muted)
 
   // Run cards on the left.
@@ -133,7 +136,7 @@ export async function renderReport(
     text(`${locale.number(fps)} FPS`, x, y + 74, `700 32px ${theme.display}`, color)
     text(`P95  ${locale.number(p95)} ms`, x + 260, y + 72, `600 18px ${theme.sans}`, theme.fg)
     text(`P99  ${locale.number(p99)} ms`, x + 450, y + 72, `600 18px ${theme.sans}`, theme.fg)
-    const meta = [`VODKA ${run.vodka}`, `VIrage ${run.virage}`, ...(run.adapter ? [run.adapter] : [])]
+    const meta = [`ZaiVI ${run.vodka}`, `VIrage ${run.virage}`, ...(run.adapter ? [run.adapter] : [])]
     // Shrink the type until the settings and versions fit the card: nothing is cut.
     let size = 16
     let settings: string[] = []

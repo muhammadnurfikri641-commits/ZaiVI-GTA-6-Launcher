@@ -268,7 +268,7 @@ pub(crate) const MAX_BUDGET_MB: u64 = u64::MAX >> 20;
 pub(crate) const MAX_CACHE_GB: u64 = u64::MAX >> 30;
 
 pub const SUPPORTED_LANGUAGES: &[&str] = &[
-    "auto", "ar", "en", "zh-CN", "zh-TW", "es", "pt-BR", "fr", "de", "ru", "it", "pl", "tr", "ja", "ko", "vi",
+    "auto", "ar", "en", "id", "zh-CN", "zh-TW", "es", "pt-BR", "fr", "de", "ru", "it", "pl", "tr", "ja", "ko", "vi",
 ];
 
 pub const SUPPORTED_GAME_LANGUAGES: &[&str] = &[
@@ -331,6 +331,8 @@ pub struct Config {
     pub active_profile: String,
     pub profiles: BTreeMap<String, SettingsProfile>,
     pub theme: Theme,
+    #[serde(default, rename = "environmentVariables")]
+    pub environment_variables: BTreeMap<String, String>,
     #[serde(default = "default_language")]
     pub language: String,
     #[serde(rename = "rememberWindowState")]
@@ -348,6 +350,7 @@ impl Default for Config {
             active_profile: "Default".into(),
             profiles: BTreeMap::new(),
             theme: Theme::default(),
+            environment_variables: BTreeMap::new(),
             language: default_language(),
             remember_window_state: true,
         }
@@ -669,6 +672,13 @@ impl Config {
     }
 
     pub fn validate(&self) -> Result<()> {
+        ensure!(self.environment_variables.len() <= 64, "Use at most 64 custom environment variables");
+        for (name, value) in &self.environment_variables {
+            let mut chars = name.chars();
+            ensure!(chars.next().is_some_and(|c| c == '_' || c.is_ascii_alphabetic())
+                && chars.all(|c| c == '_' || c.is_ascii_alphanumeric()), "Invalid environment variable name: {name}");
+            ensure!(!value.contains('\0'), "Environment variable {name} contains a NUL byte");
+        }
         #[cfg(target_os = "linux")]
         self.linux.overrides()?;
         let options = &self.launch;
@@ -747,7 +757,7 @@ fn resolution_supported(value: &str) -> bool {
 fn theme_preset_supported(value: &str) -> bool {
     matches!(
         value,
-        "ember" | "obsidian" | "paper" | "vice" | "ocean" | "leonida" | "zinc" | "chalk" | "zaivi-blue"
+        "ember" | "obsidian" | "paper" | "vice" | "ocean" | "leonida" | "zinc" | "chalk" | "zaivi-blue" | "black-white" | "blue-white" | "forest-gold" | "custom"
     )
 }
 

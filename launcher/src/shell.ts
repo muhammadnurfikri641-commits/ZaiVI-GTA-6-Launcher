@@ -10,8 +10,9 @@ import { icons, pathsReady } from './controls'
 import { refreshDisplays } from './displays'
 import { flashCopied, renderNotice, setNotice, updateSyncPill } from './feedback'
 import { setLanguage, t } from './i18n'
+import { displayVersion } from './version'
 import { updateCrashCard } from './pages/crash-card'
-import { refreshBindings } from './pages/keybinds'
+import { applyRdr2Preset, refreshBindings } from './pages/keybinds'
 import { resetPlaytime } from './pages/settings-launcher-rows'
 import { resetRemap } from './pages/remap'
 import { logsPage, renderLogActions, runLogAction } from './pages/logs'
@@ -795,7 +796,7 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'palette-reset': {
       const activePreset = detectActivePreset(state.config.theme)
       const custom = hasCustomTokenOverrides(state.config.theme)
-      state.config.theme = custom ? buildThemeForPreset(activePreset) : buildThemeForPreset('ember')
+      state.config.theme = custom ? buildThemeForPreset(activePreset) : buildThemeForPreset('zaivi-blue')
       applyThemeToDocument(state.config.theme)
       drawPaletteDrawer()
       updatePaletteTrigger()
@@ -847,6 +848,9 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'reload-bindings':
       state.capturingBind = null
       await refreshBindings(true)
+      break
+    case 'keybind-rdr2':
+      await applyRdr2Preset()
       break
     case 'reset-tab':
       await resetActiveSettingsTab({ changeLanguage, changePath })
@@ -999,7 +1003,7 @@ function mountShell(): void {
   window.addEventListener('resize', fitShell)
   void document.fonts.ready.then(fitShell)
   const websiteTitle = tx('ZaiVI Linux launcher')
-  const brandMark = `<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="30" height="30" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#38bdf8"/><path d="M25 28h51v11L44 68h33v12H23V69l32-29H25z" fill="#050b12"/></svg>`
+  const brandMark = `<svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="30" height="30" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#38bdf8"/><path d="M25 28h51v11L44 68h33v12H23V69l32-29H25z" fill="#fff" stroke="#050b12" stroke-width="5" stroke-linejoin="round"/></svg>`
   closeDropdown(app)
   app.innerHTML = `
     <div class="app-frame" id="app-frame">
@@ -1021,7 +1025,7 @@ function mountShell(): void {
           </button>`).join('')}
         </nav>
         <div class="grow" data-tauri-drag-region></div>
-        <div class="rail-links"><span class="runtime-tag">ZaiVI 3.1rc-11 · PROTON</span></div>
+        <div class="rail-links"><span class="runtime-tag">ZaiVI v${esc(displayVersion(state.boot.appVersion))} · LINUX</span></div>
       </header>
       <div id="section-tabs" class="tabs" hidden></div>
       <main class="canvas" id="canvas">

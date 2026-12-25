@@ -1019,7 +1019,7 @@ export default {
   "Scroll Lock": "Scroll Lock",
   "Print Screen": "Print Screen",
   "Performance overlay key": "性能面板快捷键",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "在关闭、精简和完整三种显示模式之间循环切换。将快捷键设为“关闭”可禁用此快捷键。",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "在关闭、FPS + ms、帧时间和完整视图间切换。选择关闭可停用快捷键。",
   "Performance overlay size": "性能监控面板大小",
   "Perf Alerts": "性能提醒",
   "Always": "始终显示",

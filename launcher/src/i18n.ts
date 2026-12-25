@@ -3,6 +3,7 @@ import type { Language } from './types'
 export const LAUNCHER_LANGUAGES: readonly [Language, string][] = [
   ['auto', 'Follow system language'],
   ['en', 'English'],
+  ['id', 'Bahasa Indonesia'],
   ['ar', 'العربية'],
   ['zh-CN', '简体中文'],
   ['zh-TW', '繁體中文'],
@@ -24,6 +25,7 @@ type Messages = Readonly<Record<string, string>>
 
 // Load only the language the player needs.
 const catalogs: Record<Locale, () => Promise<Messages>> = {
+  'id': async () => (await import('./locales/id')).default,
   en: async () => ({}),
   'ar': async () => (await import('./locales/ar')).default,
   'zh-CN': async () => (await import('./locales/zh-CN')).default,
@@ -86,7 +88,7 @@ export function listSeparator(): string {
 
 export function t(source: string, ...args: (string | number)[]): string {
   const text = Object.hasOwn(messages, source) ? messages[source] : source
-  if (!args.length) return text
+  if (!args.length) return zaiviBrand(text)
   // Keep the two operands together in an RTL sentence. The inner isolates
   // still protect each operand (including Arabic digits and localized units).
   const template = language === 'ar'
@@ -100,6 +102,14 @@ export function t(source: string, ...args: (string | number)[]): string {
   })
   // Runtime downloads also join two separately formatted sizes with a slash.
   // Keep each value with its unit and the separator between two LTR runs.
-  if (language === 'ar' && /^\{0\} (?:[KMG]i?)?B$/.test(source)) return '\u200e\u2066' + formatted + '\u2069\u200e'
-  return formatted
+  if (language === 'ar' && /^\{0\} (?:[KMG]i?)?B$/.test(source)) return '\u200e\u2066' + zaiviBrand(formatted) + '\u2069\u200e'
+  return zaiviBrand(formatted)
+}
+
+function zaiviBrand(value: string): string {
+  return value
+    .replace(/\bvodka\.exe\b/gi, 'zaivi.exe')
+    .replace(/\bvodka-launcher\b/gi, 'zaivi-launcher')
+    // Keep upstream URLs, environment variables and legacy migration paths intact.
+    .replace(/(?<![a-z0-9_./-])vodka(?![a-z0-9_./-])/gi, 'ZaiVI')
 }

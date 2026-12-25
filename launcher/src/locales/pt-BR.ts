@@ -961,7 +961,7 @@ export default {
   "Scroll Lock": "Scroll Lock",
   "Print Screen": "Print Screen",
   "Performance overlay key": "Tecla da sobreposição de desempenho",
-  "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.": "Alterna entre a exibição oculta, simples e completa. Selecione Desativado para desabilitar o atalho.",
+  "Cycle the overlay between Off, FPS + ms, Frame time and Full. Choose Off to disable the shortcut.": "Alterna entre oculto, FPS + ms, tempo de quadro e completo. Selecione Desativado para desabilitar o atalho.",
   "Performance overlay size": "Tamanho da sobreposição de desempenho",
   "Perf Alerts": "Alertas de desempenho",
   "Always": "Sempre",
