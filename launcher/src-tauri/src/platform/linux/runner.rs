@@ -169,6 +169,10 @@ impl LaunchContext {
         ] {
             env.0.remove(OsStr::new(key));
         }
+        // Linux CPUs differ in whether our deferred command-list workers
+        // help the title's render threads. Let the runtime compare both
+        // paths and keep any explicit user override from the environment.
+        env.0.entry("LARP_DEFER_LISTS".into()).or_insert("auto".into());
         let game = env.selected_game(c)?;
         c.paths.game_dir = game.parent().unwrap().to_owned();
         if game.file_name() != Some(OsStr::new(crate::config::GAME_EXE)) {
