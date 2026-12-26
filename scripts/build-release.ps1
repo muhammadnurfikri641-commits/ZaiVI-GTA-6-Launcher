@@ -322,19 +322,18 @@ if (-not $AllowDirty) {
 
 # One version everywhere: the launcher reads its own to offer updates.
 # Supports stable X.Y.Z and named SemVer prereleases such as X.Y.Z-beta.N,
-# X.Y.Z-rc.N and X.Y.Z-Prabsky.
+# X.Y.Z-rc.N and X.Y.Z-Mamamia.
 $version = Get-PackageVersion (Join-Path $launcherDir 'src-tauri\Cargo.toml') 'larp-launcher'
 $changelogVersion = ([regex]::Match((Get-Content -Raw -LiteralPath (Join-Path $repo 'CHANGELOG.md')), '(?m)^## (\d\S*)')).Groups[1].Value
 $versions = [ordered]@{
     'launcher/src-tauri/Cargo.toml' = $version
-    'apps/larp/Cargo.toml' = Get-PackageVersion (Join-Path $repo 'apps\larp\Cargo.toml') 'larp'
     'launcher/src-tauri/Cargo.lock' = Get-PackageVersion (Join-Path $launcherDir 'src-tauri\Cargo.lock') 'larp-launcher'
     'launcher/src-tauri/tauri.conf.json' = (Get-Content -Raw -LiteralPath (Join-Path $launcherDir 'src-tauri\tauri.conf.json') | ConvertFrom-Json).version
     'launcher/package.json' = (Get-Content -Raw -LiteralPath (Join-Path $launcherDir 'package.json') | ConvertFrom-Json).version
 }
 $mismatches = @($versions.Values | Where-Object { $_ -isnot [string] -or $_ -cne $version })
 $changelogOk = $changelogVersion -ceq $version
-if ($version -cnotmatch '^\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+|-Prabsky)?$' -or $mismatches.Count -or -not $changelogOk) {
+if ($version -cnotmatch '^\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+|Mamamia)?$' -or $mismatches.Count -or -not $changelogOk) {
     $versions['CHANGELOG.md'] = $changelogVersion
     throw "Versions disagree: $(($versions.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ', ')."
 }

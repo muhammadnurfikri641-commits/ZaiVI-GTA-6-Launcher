@@ -7,8 +7,7 @@ commit=$(git rev-parse HEAD)
 [[ -z $(git status --porcelain --untracked-files=all) ]] || { echo 'Use a clean checkout.' >&2; exit 1; }
 id=${ZAIVI_BUILD_ID:-${VODKA_BUILD_ID:-${commit:0:12}-$(date -u +%Y%m%d%H%M%S)}}
 [[ $id =~ ^${commit:0:12}-[0-9]{14}$ ]] || { echo 'Build ID does not match the checkout.' >&2; exit 1; }
-export ZAIVI_BUILD_ID="$id" ZaiVI_BUILD_ID="$id" VODKA_BUILD_ID="$id"
-export ZAIVI_SOURCE_COMMIT="$commit" ZaiVI_SOURCE_COMMIT="$commit" VODKA_SOURCE_COMMIT="$commit"
+export ZAIVI_BUILD_ID="$id" VODKA_BUILD_ID="$id" VODKA_SOURCE_COMMIT="$commit"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/launcher/src-tauri/target}"
 pnpm --dir launcher install --frozen-lockfile
 pnpm --dir launcher build
