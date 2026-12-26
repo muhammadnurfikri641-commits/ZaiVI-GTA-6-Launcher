@@ -2,7 +2,10 @@
 
 ## 3.2-Prabsky - Linux memory and streaming optimization
 
+- Add **6 GB VRAM** and **8 GB VRAM** graphics presets. They lower the heaviest GPU settings for smaller cards and leave frame generation, neural rendering and ray reconstruction off to reserve more VRAM.
+- Guard the known null kind-table read on the byte-verified 1.0.2.1 game build. The exception handler resumes only when the game hash, fault address, access type and instruction bytes all match; `LARP_KIND_LOOKUP_GUARD=0` disables it.
 - Reclaim returned GPU pages in bounded background sweeps after DirectStorage reads finish, including blocks that become idle after the last read.
+- Carry the 0.9.2 engine updates into the Linux runtime: fairer DirectStorage queue scheduling, reuse of larger idle scratch buffers, safer retry of memory-page reclamation, and improved deferred command-list handoff.
 - Reuse retained DirectStorage scratch buffers to reduce repeated allocations during streamed asset decompression.
 - Restore all three in-game performance overlay modes in the runtime: FPS + ms, FPS + ms with the frame-time graph, and full diagnostics. The compact mode retains the ZaiVI logo, name, version, and real FPS when frame generation is active.
 - Keep memory alerts and diagnostic cards out of the FPS-only layout.

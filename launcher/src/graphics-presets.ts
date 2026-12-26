@@ -178,6 +178,28 @@ export function graphicsPresets() {
   })
 }
 
+/** Conservative graphics profiles sized for common 6 GB and 8 GB GPUs. */
+export function vramCapacityPreset(vramGb: 6 | 8): GraphicsPreset {
+  const nvidia = isNvidiaGpu()
+  const settings: Values = {
+    upscaler: nvidia ? 'dlss' : 'fsr',
+    upscaler_mode: vramGb === 6 ? 'performance' : 'balanced',
+    texture_detail: vramGb === 6 ? '1 level down' : 'full',
+    draw_scale: vramGb === 6 ? '60%' : '70%',
+    lod_scale: 'default',
+    crowd_density: vramGb === 6 ? '40%' : '55%',
+    traffic_density: vramGb === 6 ? '40%' : '55%',
+    frame_generation: 'off',
+    ray_reconstruction: 'off',
+    neural_rendering: 'off',
+    frame_warp: 'off',
+  }
+  return {
+    launch: {},
+    settings,
+  }
+}
+
 // Frame generation is independently adjustable and runtime availability can change.
 export function matchesPreset({ settings }: GraphicsPreset): boolean {
   return !state.hardwarePending &&

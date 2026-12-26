@@ -3,6 +3,7 @@ import { parents } from './pages/settings/sections'
 import { requiredSetupFailure, syncRunnerControls } from './runner-settings'
 import { actionbar, requestPlayAfterFocus, updateActionbar, updateTopbarLiveChip } from './actionbar'
 import { applyGraphicsPreset, resetExperimental, undoGraphicsPreset } from './graphics-presets'
+import { applyVramPreset } from './pages/settings/presets'
 import { clearTrimUndo, handleFitAction } from './vram-fit'
 import { setPlayWhenDone } from './preparation'
 import { checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, positionUpdateMenu, showPreviousVersions, showUpdate, updateLocksClose } from './updates'
@@ -830,6 +831,11 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       clearTrimUndo()
       applyGraphicsPreset(triggerBtn?.dataset.profile ?? '')
       break
+    case 'apply-vram-preset': {
+      const gb = Number(triggerBtn?.dataset.vramGb)
+      if (gb === 6 || gb === 8) applyVramPreset(gb)
+      break
+    }
     case 'undo-preset':
       undoGraphicsPreset()
       break

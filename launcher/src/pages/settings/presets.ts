@@ -1,5 +1,5 @@
 import { icons, launchFields } from '../../controls'
-import { activeConsoleProfile, needsMoreVram, customPreset, graphicsPresets, matchesPreset, presetHistory } from '../../graphics-presets'
+import { activeConsoleProfile, applyPreset, needsMoreVram, customPreset, graphicsPresets, matchesPreset, presetHistory, vramCapacityPreset } from '../../graphics-presets'
 import { t } from '../../i18n'
 import {
   getFieldDimState, isBusyProcess, isNvidiaGpu, renderSegmentedHtml, runtimeInstallStatus,
@@ -95,5 +95,22 @@ export function renderPresetRow(): string {
   const { group, undo } = presetControls(true)
   return `<div class="setting-row" data-row-key="preset">
     <div class="setting-info"><span class="setting-label">${tx('Quality preset')}</span></div>
-    <div class="setting-control-cell">${group}${undo}</div></div>`
+    <div class="setting-control-cell">${group}${undo}${renderVramPresetBox()}</div></div>`
+}
+
+export function renderVramPresetBox(): string {
+  const pending = state.hardwarePending || !state.settingsLoaded
+  const cards = ([6, 8] as const).map(gb => `<button type="button" class="vram-preset" data-action="apply-vram-preset" data-vram-gb="${gb}"${pending ? ' disabled' : ''}>
+      <strong>${tx('{0} GB GPU', String(gb))}</strong>
+      <span>${tx(gb === 6 ? 'Lower VRAM use' : 'Balanced VRAM use')}</span>
+    </button>`).join('')
+  return `<section class="vram-presets" aria-label="${tx('VRAM presets')}">
+    <strong>${tx('VRAM presets')}</strong>
+    <div class="vram-preset-grid">${cards}</div>
+  </section>`
+}
+
+export function applyVramPreset(gb: 6 | 8): void {
+  // A named, undoable settings preset; it changes game options only.
+  applyPreset(vramCapacityPreset(gb), `${gb} GB VRAM preset`)
 }

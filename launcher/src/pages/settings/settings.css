@@ -70,3 +70,28 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.vram-presets {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+}
+.vram-presets > strong { display: block; margin-bottom: 8px; }
+.vram-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vram-preset {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+  text-align: left;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.vram-preset:hover, .vram-preset:focus-visible { border-color: var(--accent); }
+.vram-preset span { color: var(--fg-muted); font-size: .86em; }
+.vram-preset:disabled { opacity: .55; cursor: default; }
+@media (max-width: 760px) { .vram-preset-grid { grid-template-columns: 1fr; } }

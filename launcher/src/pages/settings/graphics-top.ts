@@ -6,7 +6,7 @@ import { state } from '../../state'
 import { esc } from '../../ui'
 import { renderFitHint } from '../../vram-fit'
 import { settingCopy } from './copy'
-import { presetControls } from './presets'
+import { presetControls, renderVramPresetBox } from './presets'
 
 const customHint = 'Your own mix of the settings below.'
 
@@ -27,7 +27,7 @@ export function renderGraphicsTop(fit: ConfigFit): string {
   const { current, group, undo } = presetControls(false)
   const label = fit.budget_gb ? `<div class="preset-label">${tx('Quality preset')}</div>` : ''
   return `<div class="verdict"><h1>${esc(verdict(fit, current && t(current.label)))}</h1>${renderFitHint(fit)}${undo}</div>
-    ${label}${group}`
+    ${label}${group}${renderVramPresetBox()}`
 }
 
 /** Describe a preset, or the player's own mix, in the side panel. */
